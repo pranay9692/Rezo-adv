@@ -1,5 +1,8 @@
 package com.radioactive11.rezo.ui.shell
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.tween
@@ -152,7 +155,13 @@ fun AppShell(
 // The navigation bar: Home, Search, Library. The selected tab is orange, with its solid icon.
 @Composable
 private fun TabBar(selected: Tab, onSelect: (Tab) -> Unit) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    NavigationBar(
+        modifier = Modifier
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(32.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.15f), androidx.compose.foundation.shape.RoundedCornerShape(32.dp)),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.7f),
+    ) {
         Tab.entries.forEach { tab ->
             val isSelected = tab == selected
             NavigationBarItem(
@@ -222,6 +231,7 @@ private val screens = entryProvider<NavKey> {
     entry<Route.Home> { HomeScreen() }
     entry<Route.Search> { SearchScreen() }
     entry<Route.Library> { LibraryScreen() }
+    entry<Route.Discover> { com.radioactive11.rezo.ui.discover.DiscoverScreen() }
     entry<Route.Artist> { ArtistScreen(id = it.id, name = it.name) }
     entry<Route.Discography> { DiscographyScreen(artistId = it.artistId, artistName = it.artistName) }
     entry<Route.Album> { AlbumScreen(id = it.id, title = it.title) }

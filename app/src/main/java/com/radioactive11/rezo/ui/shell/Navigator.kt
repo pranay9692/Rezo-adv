@@ -24,6 +24,7 @@ enum class Tab(
     @DrawableRes val selectedIcon: Int,
 ) {
     Home(Route.Home, R.string.shell_tab_home, R.drawable.ic_home, R.drawable.ic_home_filled),
+    Discover(Route.Discover, R.string.shell_tab_discover, R.drawable.ic_album, R.drawable.ic_album),
     Search(Route.Search, R.string.shell_tab_search, R.drawable.ic_search, R.drawable.ic_search_filled),
     Library(Route.Library, R.string.shell_tab_library, R.drawable.ic_library_music, R.drawable.ic_library_music_filled),
 }
@@ -161,13 +162,14 @@ val LocalNavigator = staticCompositionLocalOf<Navigator> {
 @Composable
 fun rememberNavigator(): Navigator {
     val home = rememberNavBackStack(Route.Home)
+    val discover = rememberNavBackStack(Route.Discover)
     val search = rememberNavBackStack(Route.Search)
     val library = rememberNavBackStack(Route.Library)
     val tab = rememberSaveable { mutableStateOf(Tab.Home) }
     val nowPlaying = rememberSaveable { mutableStateOf(false) }
-    return remember(home, search, library, tab, nowPlaying) {
+    return remember(home, discover, search, library, tab, nowPlaying) {
         Navigator(
-            stacks = mapOf(Tab.Home to home, Tab.Search to search, Tab.Library to library),
+            stacks = mapOf(Tab.Home to home, Tab.Discover to discover, Tab.Search to search, Tab.Library to library),
             tabState = tab,
             nowPlayingState = nowPlaying,
         )

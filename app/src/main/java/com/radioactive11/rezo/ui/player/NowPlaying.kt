@@ -1,5 +1,8 @@
 package com.radioactive11.rezo.ui.player
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.runtime.CompositionLocalProvider
+import com.radioactive11.rezo.ui.theme.Looks
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import com.radioactive11.rezo.player.PrivateSession
@@ -482,6 +485,16 @@ private fun Cover(
             exit = fadeOut(tween(300)),
             modifier = Modifier.matchParentSize(),
         ) {
+            val (styleName, scale) = Looks.lyricStyles[Looks.lyrics.value]
+            val base = LocalDensity.current
+            val glass = if (styleName == "Glass") {
+                Modifier.padding(horizontal = 12.dp, vertical = 64.dp)
+                    .background(Color.White.copy(alpha = 0.12f), androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+            } else {
+                Modifier
+            }
+            CompositionLocalProvider(LocalDensity provides Density(base.density, base.fontScale * scale)) {
+                Box(glass) {
             LyricsView(
                 Modifier
                     .fillMaxSize()
@@ -489,6 +502,8 @@ private fun Cover(
                     // Full width: LyricsView keeps its own side margins.
                     .padding(top = 68.dp, bottom = 104.dp),
             )
+                }
+            }
         }
 
         Header(
@@ -571,6 +586,7 @@ private fun MoreMenu(track: Track, sleepTimer: SleepTimer?, actions: NowPlayingA
     var timerChoices by remember { mutableStateOf(false) }
     val isPrivate by PrivateSession.on.collectAsStateWithLifecycle()
     val toaster = LocalToaster.current
+    val rap by produceState(false, track.artistId) { value = AppGraph.player.isRap(track) }
     Box {
         BarIconButton(
             icon = R.drawable.ic_more_vert,
@@ -607,6 +623,30 @@ private fun MoreMenu(track: Track, sleepTimer: SleepTimer?, actions: NowPlayingA
                                 }
                             }
                         }
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Theme: " + Looks.themes[Looks.theme.value].first) },
+                    onClick = { Looks.theme.value = (Looks.theme.value + 1) % Looks.themes.size },
+                )
+                DropdownMenuItem(
+                    text = { Text("Lyrics style: " + Looks.lyricStyles[Looks.lyrics.value].first) },
+                    onClick = { Looks.lyrics.value = (Looks.lyrics.value + 1) % Looks.lyricStyles.size },
+                )
+                if (rap) {
+                    DropdownMenuItem(
+                        text = { Text(if (Looks.vocal.value) "Vocal boost: On" else "Vocal boost: Off") },
+                        onClick = {
+                            Looks.vocal.value = !Looks.vocal.value
+                            AppGraph.player.applyVocalBoost(track)
+                        },
+                    )
+                }
+                DropdownMenuItem(
+                    text = { Text(if (Looks.bass.value) "Bass boost: On" else "Bass boost: Off") },
+                    onClick = {
+                        val on = !Looks.bass.value
+                        if (AppGraph.player.setBassBoost(on)) Looks.bass.value = on else toaster.show("Bass boost isn't available on this phone")
                     },
                 )
                 DropdownMenuItem(

@@ -67,7 +67,7 @@ val RezoColorScheme = darkColorScheme(
 @Composable
 fun RezoTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = RezoColorScheme,
+        colorScheme = Looks.themes[Looks.theme.value].second?.let { RezoColorScheme.copy(primary = it) } ?: RezoColorScheme,
         typography = RezoTypography,
         shapes = RezoShapes,
         content = content,
