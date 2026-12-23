@@ -167,7 +167,7 @@ fun rememberNavigator(): Navigator {
     val new = rememberNavBackStack(Route.New)
     val tab = rememberSaveable { mutableStateOf(Tab.Home) }
     val nowPlaying = rememberSaveable { mutableStateOf(false) }
-    return remember(home, search, library, new, radio, tab, nowPlaying) {
+    return remember(home, search, library, new, tab, nowPlaying) {
         Navigator(
             stacks = mapOf(Tab.Home to home, Tab.Search to search, Tab.Library to library, Tab.New to new),
             tabState = tab,
