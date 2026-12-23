@@ -47,6 +47,10 @@ android {
     }
 
     buildTypes {
+        // The APK you install. Debuggable builds of Compose apps stutter.
+        debug {
+            isDebuggable = false
+        }
         release {
             // Strip unused code and resources, so the download is smaller.
             isMinifyEnabled = true

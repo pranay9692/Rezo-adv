@@ -346,7 +346,7 @@ fun NowPlayingContent(
         }
         val showLyrics = lyricsOn && hasLyrics
         // The whole player takes its colour from this song's cover, under a gray veil.
-        Artwork(track.image, contentDescription = null, modifier = Modifier.matchParentSize().blur(80.dp), shape = ArtworkShape.Square)
+        Artwork(track.image, contentDescription = null, modifier = Modifier.matchParentSize(), shape = ArtworkShape.Square, pixels = 24)
         Box(Modifier.matchParentSize().background(Color(0xFF1C1C1E).copy(alpha = 0.65f)))
         // A phone on its side is too short for the cover to take what the controls leave, so the
         // cover gets a fixed height and the screen scrolls.

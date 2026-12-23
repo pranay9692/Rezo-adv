@@ -1,5 +1,9 @@
 package com.radioactive11.rezo.ui.tabs
 
+import com.radioactive11.rezo.ui.components.FestiesDialog
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -39,12 +43,14 @@ import com.radioactive11.rezo.ui.components.GlassCard
 import kotlinx.coroutines.launch
 
 // Change these to your own repository.
-private const val REPO_URL = "https://github.com/radioactive11/rezo-android"
+private const val REPO_URL = "https://github.com/pranay9692/Rezo-adv"
 private const val UPDATE_URL = "$REPO_URL/releases/latest"
 
 @Composable
 fun SettingsOverlay() {
     val close = { AppPrefs.showSettings = false }
+    var festies by remember { mutableStateOf(false) }
+    if (festies) FestiesDialog { festies = false }
     BackHandler(onBack = close)
     val user by AppGraph.auth.user.collectAsStateWithLifecycle()
     val player by AppGraph.player.state.collectAsStateWithLifecycle()
@@ -79,6 +85,10 @@ fun SettingsOverlay() {
                 Toggle("Increase contrast", "Brighter secondary text and lines", AppPrefs.contrast, AppPrefs::updateContrast)
             }
 
+            GlassCard {
+                SettingRow("Festies", if (AppPrefs.christmas) "Christmas is on" else "Off", onClick = { festies = true })
+            }
+
             Heading("Sound and playback")
             GlassCard {
                 Toggle("Vocal boost", null, AppPrefs.vocalBoost) {
@@ -105,7 +115,6 @@ fun SettingsOverlay() {
             GlassCard {
                 SettingRow(version, "Based on Rezo by radioactive11, GNU GPL v3")
                 SettingRow("Source code", REPO_URL, onClick = { links.openUri(REPO_URL) })
-                SettingRow("Rezo website", "rezonance.in", onClick = { links.openUri("https://rezonance.in") })
             }
             Spacer(Modifier.height(24.dp))
         }

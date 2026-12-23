@@ -1,5 +1,6 @@
 package com.radioactive11.rezo.ui.shell
 
+import com.radioactive11.rezo.ui.components.Snowfall
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Row
@@ -145,6 +146,7 @@ fun AppShell(
             ItemMenuHost(menus)
 
             if (AppPrefs.showSettings) SettingsOverlay()
+            if (AppPrefs.christmas) Snowfall()
 
             // Notices sit just above the mini player and navigation bar (or the keyboard, if it's
             // higher), or near the top while Now Playing covers the screen.

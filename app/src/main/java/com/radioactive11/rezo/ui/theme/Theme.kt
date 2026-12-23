@@ -110,6 +110,14 @@ fun RezoTheme(dark: Boolean = isAppDark(), content: @Composable () -> Unit) {
         primary = if (dark) Color(0xFFE5E5EA) else Color(0xFF3A3A3C),
         onPrimary = if (dark) Color.Black else Color.White,
     )
+    if (AppPrefs.christmas) {
+        colors = colors.copy(
+            primary = Color(0xFFE5484D),
+            onPrimary = Color.White,
+            secondaryContainer = Color(0xFF1F6B45),
+            onSecondaryContainer = Color.White,
+        )
+    }
     if (AppPrefs.contrast) {
         colors = colors.copy(
             onSurfaceVariant = if (dark) Palette.gray200 else Color(0xFF2A2A2F),

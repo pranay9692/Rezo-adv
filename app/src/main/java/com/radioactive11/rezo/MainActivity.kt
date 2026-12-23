@@ -22,6 +22,8 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
+        // Ask for a fast screen rate (90 or 120 Hz). 60 Hz phones stay at 60.
+        window.attributes = window.attributes.apply { preferredRefreshRate = 120f }
         // Only a fresh start: after the phone turns (or Android brings the app back), the link
         // that opened it has already been opened.
         if (savedInstanceState == null) receiveLink(intent)

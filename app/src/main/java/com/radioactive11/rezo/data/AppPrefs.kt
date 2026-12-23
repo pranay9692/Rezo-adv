@@ -24,6 +24,8 @@ object AppPrefs {
         private set
     var contrast by mutableStateOf(false)
         private set
+    var christmas by mutableStateOf(false)
+        private set
     var privateSession by mutableStateOf(false)
         private set
     var vocalBoost by mutableStateOf(false)
@@ -44,6 +46,7 @@ object AppPrefs {
         lyricsSize = prefs.getInt("lyricsSize", 2)
         reduceMotion = prefs.getBoolean("reduceMotion", false)
         contrast = prefs.getBoolean("contrast", false)
+        christmas = prefs.getBoolean("christmas", false)
         privateSession = prefs.getBoolean("privateSession", false)
         vocalBoost = prefs.getBoolean("vocalBoost", false)
         bassBoost = prefs.getBoolean("bassBoost", false)
@@ -61,6 +64,7 @@ object AppPrefs {
     fun chooseLyricsSize(value: Int) { lyricsSize = value; edit { putInt("lyricsSize", value) } }
     fun updateReduceMotion(on: Boolean) { reduceMotion = on; edit { putBoolean("reduceMotion", on) } }
     fun updateContrast(on: Boolean) { contrast = on; edit { putBoolean("contrast", on) } }
+    fun updateChristmas(on: Boolean) { christmas = on; edit { putBoolean("christmas", on) } }
     fun updatePrivateSession(on: Boolean) { privateSession = on; edit { putBoolean("privateSession", on) } }
     fun updateVocalBoost(on: Boolean) { vocalBoost = on; edit { putBoolean("vocalBoost", on) } }
     fun updateBassBoost(on: Boolean) { bassBoost = on; edit { putBoolean("bassBoost", on) } }
