@@ -1,5 +1,10 @@
 package com.radioactive11.rezo.ui.tabs
 
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +51,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.radioactive11.rezo.ui.components.GenreTile
 import com.radioactive11.rezo.AppGraph
 import com.radioactive11.rezo.data.AppPrefs
 import com.radioactive11.rezo.data.api.ApiError
@@ -230,9 +236,7 @@ fun NewTab(modifier: Modifier = Modifier) {
             item {
                 Shelf {
                     items(names) { name ->
-                        GlassCard(Modifier.width(160.dp).height(100.dp).clip(RoundedCornerShape(16.dp)).clickable { play(name) }) {
-                            Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
-                        }
+                        CoverCard(name) { play(name) }
                     }
                 }
             }
@@ -252,11 +256,40 @@ fun NewTab(modifier: Modifier = Modifier) {
 private fun GenreRow(genres: List<Genre>) {
     val navigator = LocalNavigator.current
     Shelf {
-        items(genres, key = { it.id }) { genre ->
-            GlassCard(Modifier.width(160.dp).clip(RoundedCornerShape(16.dp)).clickable { navigator.open(Route.Genre(genre.id, genre.name)) }) {
-                Text(genre.name, maxLines = 1, modifier = Modifier.padding(18.dp))
-            }
+        items(GenreDirectory.withCharts(genres), key = { it.id }) { genre ->
+            GenreTile(
+                name = genre.name,
+                genreId = genre.id,
+                imageUrl = genre.image,
+                onClick = { navigator.open(Route.Genre(genre.id, genre.name, genre.image)) },
+            )
         }
+    }
+}
+
+// One cover per card, kept so scrolling back doesn't ask the server again.
+private val cardCovers = mutableStateMapOf<String, String>()
+
+// A card with a cover from the songs its search finds, a different one on each card.
+@Composable
+private fun CoverCard(name: String, onClick: () -> Unit) {
+    LaunchedEffect(name) {
+        if (name !in cardCovers) {
+            val found = attempt { AppGraph.api.searchSongs(name) }.orEmpty().map { it.toTrack().image }
+            (found.firstOrNull { it.isNotEmpty() && it !in cardCovers.values } ?: found.firstOrNull())
+                ?.let { cardCovers[name] = it }
+        }
+    }
+    Box(Modifier.size(160.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)) {
+        Artwork(cardCovers[name], contentDescription = null, modifier = Modifier.fillMaxSize(), shape = RectangleShape)
+        // Dark at the bottom, so the name reads on any cover.
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f))))
+        Text(
+            name,
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.White,
+            modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
+        )
     }
 }
 
