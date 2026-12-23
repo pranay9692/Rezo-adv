@@ -1,5 +1,10 @@
 package com.radioactive11.rezo.ui.components
 
+import android.media.MediaPlayer
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
+import com.radioactive11.rezo.R
+import kotlin.math.cos
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,16 +35,23 @@ fun Snowfall() {
     LaunchedEffect(Unit) { while (true) withFrameNanos { time.longValue = it } }
     Canvas(Modifier.fillMaxSize()) {
         val seconds = (time.longValue / 1_000_000 % 1_000_000) / 1000f
-        repeat(35) { i ->
+        repeat(28) { i ->
             val y = (i * 97f + seconds * (30 + i % 5 * 12) * density) % size.height
             val x = (i * 0.618f % 1f) * size.width + sin(seconds + i) * 8.dp.toPx()
-            drawCircle(Color.White.copy(alpha = 0.55f), radius = (1.5f + i % 3) * density, center = Offset(x, y))
+            val r = (4 + i % 3 * 2).dp.toPx()
+            // Six arms: three lines through the middle, slowly turning.
+            repeat(3) { arm ->
+                val angle = arm * 1.047f + seconds * 0.4f + i
+                val d = Offset(cos(angle) * r, sin(angle) * r)
+                drawLine(Color.White.copy(alpha = 0.7f), Offset(x, y) - d, Offset(x, y) + d, strokeWidth = 1.2f * density, cap = StrokeCap.Round)
+            }
         }
     }
 }
 
 @Composable
 fun FestiesDialog(onClose: () -> Unit) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = { TextButton(onClick = onClose) { Text("Done") } },
@@ -47,7 +59,11 @@ fun FestiesDialog(onClose: () -> Unit) {
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("🎄 Christmas", modifier = Modifier.weight(1f))
-                Switch(checked = AppPrefs.christmas, onCheckedChange = AppPrefs::updateChristmas)
+                Switch(checked = AppPrefs.christmas, onCheckedChange = { on ->
+                    AppPrefs.updateChristmas(on)
+                    // Jingle bells when it goes on, silence when it goes off.
+                    if (on) MediaPlayer.create(context, R.raw.jingle)?.apply { setOnCompletionListener { it.release() }; start() }
+                })
             }
         },
     )

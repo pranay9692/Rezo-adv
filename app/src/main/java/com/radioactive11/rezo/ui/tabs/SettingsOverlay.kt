@@ -55,7 +55,7 @@ fun SettingsOverlay() {
     val user by AppGraph.auth.user.collectAsStateWithLifecycle()
     val player by AppGraph.player.state.collectAsStateWithLifecycle()
     val links = LocalUriHandler.current
-    val version = "Rezo, modified by Pranay"
+    val version = "Rezo 2.0, modified version by Pranay"
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(

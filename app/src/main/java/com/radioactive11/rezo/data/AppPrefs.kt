@@ -9,6 +9,9 @@ import com.radioactive11.rezo.data.model.Track
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
+@kotlinx.serialization.Serializable
+data class Played(val artistId: String, val name: String, val image: String, val plays: Int)
+
 // The person's choices, kept on the phone. Each is Compose state, so screens update as it changes.
 object AppPrefs {
     private var store: SharedPreferences? = null
@@ -35,6 +38,50 @@ object AppPrefs {
     var recents by mutableStateOf<List<Track>>(emptyList())
         private set
 
+    // "Made for you": the artists you played most in the last finished week.
+    var madeForYou by mutableStateOf<List<Played>>(emptyList())
+        private set
+    private var weekPlays = emptyList<Played>()
+    private var weekStart = 0L
+
+    // Today as a day number, on the phone's own clock.
+    fun today(): Long {
+        val now = System.currentTimeMillis()
+        return (now + java.util.TimeZone.getDefault().getOffset(now)) / 86_400_000
+    }
+
+    // Seven days after a week starts, its top artists become Made for you and a new week starts
+    // that day. They stay until the next week replaces them.
+    fun rollWeek() {
+        val today = today()
+        if (weekStart == 0L) {
+            weekStart = today
+        } else if (today - weekStart >= 7) {
+            if (weekPlays.isNotEmpty()) madeForYou = weekPlays.sortedByDescending { it.plays }.take(6)
+            weekPlays = emptyList()
+            weekStart = today
+        }
+        saveWeek()
+    }
+
+    private fun countPlay(track: Track) {
+        rollWeek()
+        val id = track.artistId ?: return
+        val before = weekPlays.find { it.artistId == id }?.plays ?: 0
+        weekPlays = weekPlays.filter { it.artistId != id } + Played(id, track.artist, track.image, before + 1)
+        saveWeek()
+    }
+
+    private fun saveWeek() = edit {
+        putLong("weekStart", weekStart)
+        putString("weekPlays", json.encodeToString(ListSerializer(Played.serializer()), weekPlays))
+        putString("madeForYou", json.encodeToString(ListSerializer(Played.serializer()), madeForYou))
+    }
+
+    private fun readPlayed(prefs: SharedPreferences, key: String): List<Played> = runCatching {
+        json.decodeFromString(ListSerializer(Played.serializer()), prefs.getString(key, "[]") ?: "[]")
+    }.getOrDefault(emptyList())
+
     // Whether the Settings page is up.
     var showSettings by mutableStateOf(false)
 
@@ -50,6 +97,9 @@ object AppPrefs {
         privateSession = prefs.getBoolean("privateSession", false)
         vocalBoost = prefs.getBoolean("vocalBoost", false)
         bassBoost = prefs.getBoolean("bassBoost", false)
+        weekStart = prefs.getLong("weekStart", 0L)
+        weekPlays = readPlayed(prefs, "weekPlays")
+        madeForYou = readPlayed(prefs, "madeForYou")
         recents = runCatching {
             json.decodeFromString(ListSerializer(Track.serializer()), prefs.getString("recents", "[]") ?: "[]")
         }.getOrDefault(emptyList())
@@ -71,6 +121,7 @@ object AppPrefs {
 
     fun addRecent(track: Track) {
         if (privateSession) return
+        countPlay(track)
         // The stream link expires, so it isn't kept.
         saveRecents((listOf(track.copy(streamUrl = null)) + recents.filter { it.id != track.id }).take(30))
     }

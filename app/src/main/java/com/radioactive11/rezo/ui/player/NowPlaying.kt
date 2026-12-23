@@ -1,5 +1,9 @@
 package com.radioactive11.rezo.ui.player
 
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.ui.draw.blur
 import androidx.compose.foundation.border
 import com.radioactive11.rezo.ui.theme.rememberReduceMotion
@@ -453,11 +457,35 @@ private fun Cover(
                 .graphicsLayer { alpha = blur }
                 .background(Color.Black.copy(alpha = if (canBlur) 0.55f else 0.78f)),
         )
+        if (AppPrefs.lyricsSize == 2 && blur > 0.01f) {
+            // The song's own colours, drifting slowly under the glass. A tiny cover stretched big
+            // is soft already, so this needs no blur.
+            val turn = rememberInfiniteTransition(label = "flow")
+                .animateFloat(0f, 360f, infiniteRepeatable(tween(40_000, easing = LinearEasing)), label = "turn")
+            val still = rememberReduceMotion()
+            Box(Modifier.matchParentSize().clipToBounds()) {
+                Artwork(
+                    track.image,
+                    contentDescription = null,
+                    shape = ArtworkShape.Square,
+                    pixels = 24,
+                    modifier = Modifier.fillMaxSize().graphicsLayer {
+                        alpha = blur * 0.6f
+                        rotationZ = if (still) 0f else turn.value
+                        scaleX = 2.4f
+                        scaleY = 2.4f
+                    },
+                )
+            }
+        }
         if (AppPrefs.lyricsSize == 2) {
             // The glass sheet behind Glassy lyrics.
             Box(
                 Modifier.matchParentSize().graphicsLayer { alpha = blur }.padding(10.dp)
-                    .background(Color.White.copy(alpha = 0.08f), androidx.compose.foundation.shape.RoundedCornerShape(32.dp))
+                    .background(
+                        Brush.linearGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.03f), Color.White.copy(alpha = 0.10f))),
+                        androidx.compose.foundation.shape.RoundedCornerShape(32.dp),
+                    )
                     .border(1.dp, Color.White.copy(alpha = 0.18f), androidx.compose.foundation.shape.RoundedCornerShape(32.dp)),
             )
         }

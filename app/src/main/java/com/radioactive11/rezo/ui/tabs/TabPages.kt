@@ -122,7 +122,8 @@ fun HomeTab(modifier: Modifier = Modifier) {
 
     val playlists = library.playlists.filter { it.id !in library.hidden }
     val recents = AppPrefs.recents
-    val mixes = recents.filter { it.artistId != null }.distinctBy { it.artistId }.take(8)
+    val made = AppPrefs.madeForYou
+    LaunchedEffect(Unit) { AppPrefs.rollWeek() }
 
     Page("Home", modifier) {
         item {
@@ -131,6 +132,10 @@ fun HomeTab(modifier: Modifier = Modifier) {
                     FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(name) }, shape = CircleShape)
                 }
             }
+        }
+        if (filter != 2 && recents.isNotEmpty()) {
+            item { Title("Recently played") }
+            item { SongShelf(recents.take(10), "Recently played") }
         }
         if (filter != 1 && playlists.isNotEmpty()) {
             items(playlists.take(if (filter == 2) playlists.size else 8).chunked(2)) { pair ->
@@ -157,29 +162,29 @@ fun HomeTab(modifier: Modifier = Modifier) {
             }
         }
         if (filter == 2) return@Page
-        if (mixes.isNotEmpty()) {
+        if (made.isNotEmpty()) {
             item { Title("Made for you") }
             item {
                 Shelf {
-                    items(mixes, key = { it.id }) { track ->
-                        Tile(track.image, "${track.artist} mix", "Artist radio", 150.dp) {
+                    items(made, key = { it.artistId }) { pick ->
+                        Tile(pick.image, "${pick.name} mix", "From your week", 150.dp) {
                             scope.launch {
-                                val songs = attempt { AppGraph.catalog.artistRadio(track.artistId!!) }
-                                if (!songs.isNullOrEmpty()) AppGraph.player.startList(songs, true, "${track.artist} mix")
+                                val songs = attempt { AppGraph.catalog.artistRadio(pick.artistId) }
+                                if (!songs.isNullOrEmpty()) AppGraph.player.startList(songs, true, "${pick.name} mix")
                             }
                         }
                     }
                 }
             }
         }
-        if (recents.isNotEmpty()) {
-            item { Title("Recently played") }
-            item { SongShelf(recents.take(10), "Recently played") }
+        item { Title("Movies, albums and comebacks") }
+        item {
+            CardShelf(listOf("Avengers Doomsday soundtrack", "Dune Part Three soundtrack", "New albums 2026", "Indie hits", "Justin Bieber", "Drake"))
         }
         status(charts, model::load)
         charts.trending?.songs?.takeIf { it.isNotEmpty() }?.let { songs ->
             item { Title("Trending songs") }
-            item { SongColumns(songs.map { it.toTrack() }, "Trending songs") }
+            item { SongColumns(songs.map { it.toTrack() }.fewerCarols(), "Trending songs") }
         }
         charts.trending?.albums?.takeIf { it.isNotEmpty() }?.let { albums ->
             item { Title("Trending albums") }
@@ -195,47 +200,61 @@ fun HomeTab(modifier: Modifier = Modifier) {
 // MARK: - New
 
 private val Explore = listOf(
-    "Updated playlists" to listOf("Today’s hits", "Bollywood hits", "Punjabi hits", "Movie soundtracks", "Dune soundtrack"),
-    "Listening in India" to listOf("Fred again..", "Arijit Singh", "AP Dhillon", "Anirudh"),
-    "Top songs of 2026" to listOf("Global hits 2026", "US hits 2026", "India hits 2026"),
+    "Updated playlists" to listOf("Today’s hits", "New pop", "New rap", "New Punjabi songs"),
+    "At the movies" to listOf("Avengers Doomsday soundtrack", "Dune Part Three soundtrack", "Hollywood movie songs"),
+    "Moods" to listOf("Happy pop", "Love songs", "Romantic pop", "Chill pop", "Workout", "Party"),
+    "Rap" to listOf("Rap hits", "Kendrick Lamar", "Travis Scott", "Drake"),
+    "Punjabi artists" to listOf("AP Dhillon", "Karan Aujla", "Diljit Dosanjh", "Shubh"),
+    "Indie and deep" to listOf("Indie hits", "Indie pop", "Deep house", "Fred again.."),
+    "Old, big again" to listOf("2010s hits", "Justin Bieber", "Drake 2010s"),
+    "Top songs of 2026" to listOf("Global hits 2026", "US hits 2026"),
     "DJ mixes" to listOf("Fred again.. mix", "Boiler Room", "Tomorrowland mix", "DJ Snake mix"),
-    "Decades" to listOf("80s hits", "90s hits", "2000s hits", "2010s hits"),
-    "Mood and activities" to listOf("Chill", "Workout", "Party", "Focus", "Sleep", "Romance"),
+    "Decades" to listOf("80s hits", "90s hits", "2000s hits"),
 )
+
+// The charts are mostly carols in late December: keep only three.
+private val Carol = Regex("christmas|xmas|santa|jingle|holiday|mistletoe|snow", RegexOption.IGNORE_CASE)
+
+private fun List<Track>.fewerCarols(): List<Track> {
+    var carols = 0
+    return filter { !Carol.containsMatchIn("${it.title} ${it.album}") || ++carols <= 3 }
+}
+
+@Composable
+private fun CardShelf(names: List<String>) {
+    val scope = rememberCoroutineScope()
+    val toaster = LocalToaster.current
+    Shelf {
+        items(names) { name ->
+            CoverCard(name) {
+                scope.launch {
+                    val songs = attempt { AppGraph.api.searchSongs(name) }.orEmpty().map { it.toTrack() }
+                    if (songs.isEmpty()) toaster.show("Couldn’t load $name")
+                    else AppGraph.player.startList(songs, false, name)
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun NewTab(modifier: Modifier = Modifier) {
     val model = viewModel { ChartsViewModel() }
     val charts by model.state.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-    val toaster = LocalToaster.current
-    fun play(query: String) {
-        scope.launch {
-            val songs = attempt { AppGraph.api.searchSongs(query) }.orEmpty().map { it.toTrack() }
-            if (songs.isEmpty()) toaster.show("Couldn’t load $query")
-            else AppGraph.player.startList(songs, false, query)
-        }
-    }
 
     Page("New", modifier) {
-        if (AppPrefs.christmas) {
-            item { Title("Merry Christmas 🎄") }
-            item {
-                Shelf {
-                    items(listOf("Christmas hits", "Christmas classics", "Christmas carols", "Santa songs")) { name ->
-                        CoverCard(name) { play(name) }
-                    }
-                }
-            }
-        }
         status(charts, model::load)
         charts.trending?.playlists?.takeIf { it.isNotEmpty() }?.let { lists ->
             item { Title("Featured playlists") }
             item { PlaylistShelf(lists.take(6), 300.dp) }
         }
+        if (AppPrefs.christmas) {
+            item { Title("Merry Christmas 🎄") }
+            item { CardShelf(listOf("Christmas hits", "Christmas classics")) }
+        }
         charts.trending?.songs?.takeIf { it.isNotEmpty() }?.let { songs ->
             item { Title("Best songs right now") }
-            item { SongColumns(songs.map { it.toTrack() }, "Best songs right now") }
+            item { SongColumns(songs.map { it.toTrack() }.fewerCarols(), "Best songs right now") }
         }
         charts.trending?.albums?.takeIf { it.isNotEmpty() }?.let { albums ->
             item { Title("Albums people are playing") }
@@ -243,13 +262,7 @@ fun NewTab(modifier: Modifier = Modifier) {
         }
         Explore.forEach { (title, names) ->
             item { Title(title) }
-            item {
-                Shelf {
-                    items(names) { name ->
-                        CoverCard(name) { play(name) }
-                    }
-                }
-            }
+            item { CardShelf(names) }
         }
         charts.trending?.playlists?.takeIf { it.isNotEmpty() }?.let { lists ->
             item { Title("Charts") }
@@ -283,15 +296,17 @@ private val cardCovers = mutableStateMapOf<String, String>()
 // A card with a cover from the songs its search finds, a different one on each card.
 @Composable
 private fun CoverCard(name: String, onClick: () -> Unit) {
-    LaunchedEffect(name) {
-        if (name !in cardCovers) {
+    val day = AppPrefs.today()
+    val key = "$day $name"
+    LaunchedEffect(key) {
+        if (key !in cardCovers) {
             val found = attempt { AppGraph.api.searchSongs(name) }.orEmpty().map { it.toTrack().image }
-            (found.firstOrNull { it.isNotEmpty() && it !in cardCovers.values } ?: found.firstOrNull())
-                ?.let { cardCovers[name] = it }
+                .filter { it.isNotEmpty() }.distinct()
+            if (found.isNotEmpty()) cardCovers[key] = found[(day + name.hashCode()).mod(found.size)]
         }
     }
     Box(Modifier.size(160.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)) {
-        Artwork(cardCovers[name], contentDescription = null, modifier = Modifier.fillMaxSize(), shape = RectangleShape,
+        Artwork(cardCovers[key], contentDescription = null, modifier = Modifier.fillMaxSize(), shape = RectangleShape,
             pixels = 400,
             // A colour of its own until the cover arrives, never black.
             placeholderColor = Color.hsv(name.hashCode().mod(360).toFloat(), 0.6f, 0.55f),
