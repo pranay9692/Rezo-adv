@@ -25,7 +25,10 @@ sealed interface Route : NavKey {
     data object Library : Route
 
     @Serializable
-    data object Discover : Route
+    data object New : Route
+
+    @Serializable
+    data object Radio : Route
 
     // An artist's page, by Apple Music artist id. [name] shows in the header straight away.
     @Serializable

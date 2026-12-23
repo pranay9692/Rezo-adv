@@ -2,6 +2,8 @@
 <!-- Text in the app frame (ui/shell): the navigation bar, the stand-in screens and rezo:// links. -->
 <resources>
     <string name="shell_tab_home">Home</string>
+    <string name="shell_tab_new">New</string>
+    <string name="shell_tab_radio">Radio</string>
     <string name="shell_tab_search">Search</string>
     <string name="shell_tab_library">Library</string>
 

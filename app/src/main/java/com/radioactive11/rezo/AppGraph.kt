@@ -1,5 +1,6 @@
 package com.radioactive11.rezo
 
+import com.radioactive11.rezo.data.AppPrefs
 import android.app.Application
 import com.radioactive11.rezo.data.Notices
 import com.radioactive11.rezo.data.api.ApiClient
@@ -61,6 +62,7 @@ object AppGraph {
     val links = LinkInbox()
 
     fun init(app: Application) {
+        AppPrefs.init(app)
         Auth.initialize(app)
         auth = Auth(scope)
         api = RezoApi(ApiClient(token = { auth.token() }))
@@ -86,6 +88,7 @@ object AppGraph {
                     player.stop()
                     likes.clear()
                     library.clear()
+                    AppPrefs.clearRecents()
                 }
                 previous = account
                 library.use(account)

@@ -1,7 +1,12 @@
 package com.radioactive11.rezo.ui.theme
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
+import com.radioactive11.rezo.data.AppPrefs
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -64,12 +69,55 @@ val RezoColorScheme = darkColorScheme(
     scrim = Color.Black,
 )
 
+// The accent colours offered in Settings.
+val Accents = listOf(
+    "Orange" to Palette.pulse500,
+    "Pink" to Color(0xFFFF4F8B),
+    "Blue" to Palette.blue500,
+    "Green" to Palette.green500,
+)
+
+private val LightColors = lightColorScheme(
+    onPrimary = Color.Black,
+    secondaryContainer = Color(0xFFE4E4E9),
+    onSecondaryContainer = Color.Black,
+    background = Color(0xFFF7F7F9),
+    onBackground = Color(0xFF111113),
+    surface = Color(0xFFF7F7F9),
+    onSurface = Color(0xFF111113),
+    surfaceVariant = Color(0xFFE9E9EE),
+    onSurfaceVariant = Color(0xFF5B5B63),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color.White,
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = Color.White,
+    surfaceContainerHighest = Color(0xFFE9E9EE),
+    outline = Color(0x47000000),
+    outlineVariant = Color(0x1F000000),
+)
+
 @Composable
-fun RezoTheme(content: @Composable () -> Unit) {
+fun isAppDark(): Boolean = when (AppPrefs.theme) {
+    "light" -> false
+    "phone" -> isSystemInDarkTheme()
+    else -> true
+}
+
+@Composable
+fun RezoTheme(dark: Boolean = isAppDark(), content: @Composable () -> Unit) {
+    var colors = if (dark) RezoColorScheme else LightColors
+    colors = colors.copy(primary = Accents.getOrElse(AppPrefs.accent) { Accents[0] }.second)
+    if (AppPrefs.contrast) {
+        colors = colors.copy(
+            onSurfaceVariant = if (dark) Palette.gray200 else Color(0xFF2A2A2F),
+            outlineVariant = colors.outline,
+        )
+    }
     MaterialTheme(
-        colorScheme = Looks.themes[Looks.theme.value].second?.let { RezoColorScheme.copy(primary = it) } ?: RezoColorScheme,
+        colorScheme = colors,
         typography = RezoTypography,
         shapes = RezoShapes,
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalContentColor provides colors.onBackground, content = content)
+    }
 }

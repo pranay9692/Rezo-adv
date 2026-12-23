@@ -20,9 +20,9 @@ object Radius {
 
 // Material's shape roles, so built-in components get Rezo's corners. Buttons and chips stay pills.
 val RezoShapes = Shapes(
-    extraSmall = RoundedCornerShape(Radius.art),
-    small = RoundedCornerShape(Radius.md),
-    medium = RoundedCornerShape(Radius.lg),
-    large = RoundedCornerShape(Radius.xl),
+    extraSmall = RoundedCornerShape(Radius.card),
+    small = RoundedCornerShape(Radius.xl),
+    medium = RoundedCornerShape(Radius.card),
+    large = RoundedCornerShape(Radius.hero),
     extraLarge = RoundedCornerShape(Radius.hero),
 )

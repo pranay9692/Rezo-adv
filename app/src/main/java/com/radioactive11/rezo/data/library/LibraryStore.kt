@@ -172,10 +172,6 @@ class LibraryStore(
     // Follows the artist (from a menu). The server has no way to unfollow yet.
     suspend fun follow(artist: Artist) = inApp {
         if (_state.value.isFollowing(artist.amId)) return@inApp
-        if (com.radioactive11.rezo.player.PrivateSession.on.value) {
-            notices.show("Private session: follows are paused")
-            return@inApp
-        }
         _state.update { it.copy(artists = listOf(artist) + it.artists) }
         try {
             val result = api.followArtists(listOf(artist))

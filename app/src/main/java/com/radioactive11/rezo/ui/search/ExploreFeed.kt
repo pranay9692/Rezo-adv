@@ -294,7 +294,7 @@ private fun ChartCard(
     Column(
         modifier
             .clip(RoundedCornerShape(22.dp))
-            .background(Palette.surfaceCard)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(top = Spacing.s4, bottom = Spacing.s3),
     ) {
         Row(

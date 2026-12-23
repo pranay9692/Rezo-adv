@@ -119,8 +119,8 @@ fun EmptyState(
                 FilledTonalButton(
                     onClick = onAction,
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = Palette.surfaceActive,
-                        contentColor = Color.White,
+                        containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
                 ) { Text(actionLabel, style = MaterialTheme.typography.labelLarge) }
             }
@@ -211,7 +211,8 @@ fun Skeleton(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(50
         )
     }
     // Drawn, not composed, on every frame of the pulse: only the drawing repeats.
-    Box(modifier.clip(shape).drawBehind { drawRect(Color.White.copy(alpha = alpha?.value ?: 0.09f)) })
+    val ink = MaterialTheme.colorScheme.onSurface
+    Box(modifier.clip(shape).drawBehind { drawRect(ink.copy(alpha = alpha?.value ?: 0.09f)) })
 }
 
 /**

@@ -1,9 +1,23 @@
 package com.radioactive11.rezo.ui.shell
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.border
-import androidx.compose.ui.draw.clip
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import com.radioactive11.rezo.data.AppPrefs
+import com.radioactive11.rezo.ui.tabs.HomeTab
+import com.radioactive11.rezo.ui.tabs.NewTab
+import com.radioactive11.rezo.ui.tabs.RadioTab
+import com.radioactive11.rezo.ui.tabs.SettingsOverlay
+import com.radioactive11.rezo.ui.theme.RezoTheme
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -27,9 +41,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,7 +71,6 @@ import com.radioactive11.rezo.ui.components.LocalToaster
 import com.radioactive11.rezo.ui.components.ToastHost
 import com.radioactive11.rezo.ui.components.Toaster
 import com.radioactive11.rezo.ui.home.FollowingScreen
-import com.radioactive11.rezo.ui.home.HomeScreen
 import com.radioactive11.rezo.ui.home.PickArtistsScreen
 import com.radioactive11.rezo.ui.library.LibraryScreen
 import com.radioactive11.rezo.ui.library.PlaylistScreen
@@ -74,7 +84,6 @@ import com.radioactive11.rezo.ui.search.GenreScreen
 import com.radioactive11.rezo.ui.search.SearchScreen
 import com.radioactive11.rezo.ui.search.TopPlaylistScreen
 import com.radioactive11.rezo.ui.theme.Motion
-import com.radioactive11.rezo.ui.theme.Palette
 import com.radioactive11.rezo.ui.theme.Spacing
 
 /**
@@ -129,10 +138,14 @@ fun AppShell(
                 )
             }
 
-            NowPlayingOverlay(expanded = navigator.isNowPlayingOpen, onCollapse = navigator::closeNowPlaying)
+            RezoTheme(dark = true) {
+                NowPlayingOverlay(expanded = navigator.isNowPlayingOpen, onCollapse = navigator::closeNowPlaying)
+            }
 
             // Long-press menus open as sheets over everything, Now Playing included.
             ItemMenuHost(menus)
+
+            if (AppPrefs.showSettings) SettingsOverlay()
 
             // Notices sit just above the mini player and navigation bar (or the keyboard, if it's
             // higher), or near the top while Now Playing covers the screen.
@@ -152,36 +165,38 @@ fun AppShell(
     }
 }
 
-// The navigation bar: Home, Search, Library. The selected tab is orange, with its solid icon.
+// The navigation bar: a small floating pill.
 @Composable
 private fun TabBar(selected: Tab, onSelect: (Tab) -> Unit) {
-    NavigationBar(
-        modifier = Modifier
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(32.dp))
-            .border(1.dp, Color.White.copy(alpha = 0.15f), androidx.compose.foundation.shape.RoundedCornerShape(32.dp)),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.7f),
+    val ink = MaterialTheme.colorScheme.onSurface
+    Surface(
+        modifier = Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth(),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, ink.copy(alpha = 0.10f)),
     ) {
-        Tab.entries.forEach { tab ->
-            val isSelected = tab == selected
-            NavigationBarItem(
-                selected = isSelected,
-                onClick = { onSelect(tab) },
-                icon = {
+        Row(Modifier.padding(4.dp)) {
+            Tab.entries.forEach { tab ->
+                val isSelected = tab == selected
+                val tint = if (isSelected) MaterialTheme.colorScheme.primary else ink
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .clip(CircleShape)
+                        .background(if (isSelected) ink.copy(alpha = 0.10f) else Color.Transparent)
+                        .selectable(selected = isSelected, role = Role.Tab) { onSelect(tab) }
+                        .padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     Icon(
                         painter = painterResource(if (isSelected) tab.selectedIcon else tab.icon),
                         contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(20.dp),
                     )
-                },
-                label = { Text(stringResource(tab.label)) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = Palette.accentSoft,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
-            )
+                    Text(stringResource(tab.label), color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                }
+            }
         }
     }
 }
@@ -226,19 +241,28 @@ private fun rememberTabEntries(navigator: Navigator, tab: Tab): List<NavEntry<Na
     )
 }
 
+// Pages built over artwork stay dark in both themes.
+@Composable
+private fun Dark(content: @Composable () -> Unit) {
+    RezoTheme(dark = true) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, content = content)
+    }
+}
+
 // Which screen draws each route.
 private val screens = entryProvider<NavKey> {
-    entry<Route.Home> { HomeScreen() }
+    entry<Route.Home> { HomeTab() }
+    entry<Route.New> { NewTab() }
+    entry<Route.Radio> { RadioTab() }
     entry<Route.Search> { SearchScreen() }
     entry<Route.Library> { LibraryScreen() }
-    entry<Route.Discover> { com.radioactive11.rezo.ui.discover.DiscoverScreen() }
-    entry<Route.Artist> { ArtistScreen(id = it.id, name = it.name) }
-    entry<Route.Discography> { DiscographyScreen(artistId = it.artistId, artistName = it.artistName) }
-    entry<Route.Album> { AlbumScreen(id = it.id, title = it.title) }
-    entry<Route.Playlist> { PlaylistScreen(id = it.id, name = it.name, startEditing = it.edit) }
-    entry<Route.Genre> { GenreScreen(id = it.id, name = it.name, imageUrl = it.imageUrl) }
+    entry<Route.Artist> { Dark { ArtistScreen(id = it.id, name = it.name) } }
+    entry<Route.Discography> { Dark { DiscographyScreen(artistId = it.artistId, artistName = it.artistName) } }
+    entry<Route.Album> { Dark { AlbumScreen(id = it.id, title = it.title) } }
+    entry<Route.Playlist> { Dark { PlaylistScreen(id = it.id, name = it.name, startEditing = it.edit) } }
+    entry<Route.Genre> { Dark { GenreScreen(id = it.id, name = it.name, imageUrl = it.imageUrl) } }
     entry<Route.AllGenres> { AllGenresScreen() }
-    entry<Route.TopPlaylist> { TopPlaylistScreen(id = it.id, name = it.name) }
+    entry<Route.TopPlaylist> { Dark { TopPlaylistScreen(id = it.id, name = it.name) } }
     entry<Route.Following> { FollowingScreen() }
     entry<Route.PickArtists> { PickArtistsScreen() }
 }

@@ -44,12 +44,12 @@ fun RezoFilterChip(
         },
         shape = CircleShape,
         colors = FilterChipDefaults.filterChipColors(
-            containerColor = Palette.surfaceHover,
-            labelColor = Color.White,
-            iconColor = Color.White,
-            selectedContainerColor = Color.White,
-            selectedLabelColor = Palette.black,
-            selectedLeadingIconColor = Palette.black,
+            containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            iconColor = MaterialTheme.colorScheme.onSurface,
+            selectedContainerColor = MaterialTheme.colorScheme.onSurface,
+            selectedLabelColor = MaterialTheme.colorScheme.surface,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.surface,
         ),
         border = FilterChipDefaults.filterChipBorder(
             enabled = true,

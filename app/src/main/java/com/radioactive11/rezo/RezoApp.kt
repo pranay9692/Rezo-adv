@@ -1,5 +1,10 @@
 package com.radioactive11.rezo
 
+import com.radioactive11.rezo.ui.theme.isAppDark
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.SideEffect
+import android.app.Activity
 import androidx.compose.animation.Crossfade
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.Box
@@ -42,6 +47,18 @@ fun RezoApp() {
             else -> Stage.SignedIn
         }
 
+        // Dark status bar icons only on the light theme's own pages.
+        val view = LocalView.current
+        val darkIcons = !isAppDark()
+        SideEffect {
+            (view.context as? Activity)?.window?.let {
+                WindowCompat.getInsetsController(it, view).apply {
+                    isAppearanceLightStatusBars = darkIcons
+                    isAppearanceLightNavigationBars = darkIcons
+                }
+            }
+        }
+
         // One toast bar for the whole app. The player and library post their messages to
         // AppGraph.notices; this shows them, with their own Undo.
         val toaster = remember { Toaster() }
@@ -59,7 +76,7 @@ fun RezoApp() {
                     Stage.Loading -> Unit
                     Stage.SignedOut -> CompositionLocalProvider(LocalToaster provides toaster) {
                         Box(Modifier.fillMaxSize()) {
-                            LoginScreen()
+                            RezoTheme(dark = true) { LoginScreen() }
                             ToastHost(toaster)
                         }
                     }

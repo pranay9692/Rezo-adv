@@ -255,7 +255,7 @@ fun NewPlaylistSheet(
             horizontalArrangement = Arrangement.spacedBy(Spacing.s6),
         ) {
             Box(
-                Modifier.size(64.dp).background(Palette.gray700, RoundedCornerShape(Radius.md)),
+                Modifier.size(64.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(Radius.md)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(painterResource(R.drawable.ic_music_note), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -470,7 +470,7 @@ fun InviteSheet(
                 Button(
                     onClick = onShare,
                     enabled = !busy,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Palette.black),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.surface),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = Spacing.s6, vertical = Spacing.s5)
@@ -519,7 +519,7 @@ private fun LinkCard(playlist: Playlist, busy: Boolean, onCopy: () -> Unit, modi
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(Palette.gray700, RoundedCornerShape(Radius.xl))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(Radius.xl))
             .padding(start = Spacing.s5, end = Spacing.s4, top = Spacing.s4, bottom = Spacing.s4),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s5),
@@ -538,7 +538,7 @@ private fun LinkCard(playlist: Playlist, busy: Boolean, onCopy: () -> Unit, modi
         FilledTonalButton(
             onClick = onCopy,
             enabled = !busy,
-            colors = ButtonDefaults.filledTonalButtonColors(containerColor = Palette.surfaceActive, contentColor = Color.White),
+            colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface),
         ) {
             Text(stringResource(R.string.library_copy), style = MaterialTheme.typography.labelLarge)
         }

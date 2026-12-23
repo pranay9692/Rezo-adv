@@ -1,13 +1,5 @@
 package com.radioactive11.rezo.ui.home
 
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.clickable
-import com.radioactive11.rezo.ui.components.Artwork
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -215,16 +207,6 @@ fun HomeContent(
                                 modifier = Modifier.padding(top = SectionGap),
                             )
                         }
-                        if (state.topPlaylists.isNotEmpty()) {
-                            item(key = "playlists") {
-                                CoverRail("Top playlists", state.topPlaylists.map { RailCover(it.name, it.image, Route.TopPlaylist(it.amId, it.name)) }, navigator)
-                            }
-                        }
-                        if (state.topAlbums.isNotEmpty()) {
-                            item(key = "albums") {
-                                CoverRail("Top albums", state.topAlbums.map { RailCover(it.name, it.image, Route.Album(it.amId, it.name)) }, navigator)
-                            }
-                        }
                         val genres = state.genreTiles
                         if (genres.isNotEmpty()) {
                             item(key = "genres") {
@@ -338,23 +320,6 @@ private fun HomeContentPreview() {
                 onRefresh = {},
                 onLogOut = {},
             )
-        }
-    }
-}
-
-private class RailCover(val name: String, val image: String?, val route: Route)
-
-@Composable
-private fun CoverRail(title: String, covers: List<RailCover>, navigator: Navigator) {
-    Column(Modifier.padding(top = SectionGap)) {
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp))
-        LazyRow(contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(covers) { cover ->
-                Column(Modifier.width(140.dp).clickable { navigator.open(cover.route) }) {
-                    Artwork(cover.image, null, Modifier.size(140.dp))
-                    Text(cover.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
         }
     }
 }

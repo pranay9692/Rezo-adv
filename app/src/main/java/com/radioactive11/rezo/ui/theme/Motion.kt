@@ -1,6 +1,8 @@
 package com.radioactive11.rezo.ui.theme
 
+import android.os.PowerManager
 import android.provider.Settings
+import com.radioactive11.rezo.data.AppPrefs
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -37,7 +39,9 @@ object Motion {
 @Composable
 fun rememberReduceMotion(): Boolean {
     val context = LocalContext.current
-    return remember(context) {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    val phoneSetting = remember(context) {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f ||
+            context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
     }
+    return phoneSetting || AppPrefs.reduceMotion
 }

@@ -1,11 +1,10 @@
 package com.radioactive11.rezo.ui.player
 
+import com.radioactive11.rezo.ui.theme.rememberReduceMotion
+import com.radioactive11.rezo.data.AppPrefs
 import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.CompositionLocalProvider
-import com.radioactive11.rezo.ui.theme.Looks
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import com.radioactive11.rezo.player.PrivateSession
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.annotation.DrawableRes
@@ -347,10 +346,8 @@ fun NowPlayingContent(
         // A phone on its side is too short for the cover to take what the controls leave, so the
         // cover gets a fixed height and the screen scrolls.
         val short = maxHeight < 600.dp
-        val page = maxHeight
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
-            if (short) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().height(page),
+            if (short) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Cover(
@@ -359,13 +356,13 @@ fun NowPlayingContent(
                 source = playingFrom(queue),
                 liked = liked,
                 showLyrics = showLyrics,
-                motion = motion,
+                motion = if (rememberReduceMotion()) null else motion,
                 actions = actions,
-                modifier = if (short) {
+                modifier = Modifier.swipeToSkip(actions).then(if (short) {
                     Modifier.fillMaxWidth().height(320.dp)
                 } else {
                     Modifier.fillMaxWidth().weight(1f).heightIn(min = 240.dp)
-                },
+                }),
             )
             // On wide screens the controls keep a phone's width.
             Controls(
@@ -386,8 +383,6 @@ fun NowPlayingContent(
                 modifier = Modifier.widthIn(max = MAX_CONTROLS_WIDTH).padding(horizontal = 16.dp),
             )
             Spacer(Modifier.navigationBarsPadding().height(16.dp))
-        }
-        track.artistId?.let { AboutArtist(it, Modifier.widthIn(max = MAX_CONTROLS_WIDTH).padding(horizontal = 24.dp)) }
         }
     }
 }
@@ -414,20 +409,7 @@ private fun Cover(
 ) {
     val density = LocalDensity.current
     val blur by animateFloatAsState(if (showLyrics) 1f else 0f, tween(550, easing = Motion.EaseOut), label = "lyrics blur")
-    var swiped by remember { mutableFloatStateOf(0f) }
-    val next by rememberUpdatedState(actions.onNext)
-    val previous by rememberUpdatedState(actions.onPrevious)
-    val swipe = if (showLyrics) Modifier else Modifier.pointerInput(Unit) {
-        detectHorizontalDragGestures(
-            onDragStart = { swiped = 0f },
-            onDragCancel = { swiped = 0f },
-            onDragEnd = {
-                if (swiped < -64.dp.toPx()) next() else if (swiped > 64.dp.toPx()) previous()
-                swiped = 0f
-            },
-        ) { _, dx -> swiped += dx }
-    }
-    Box(modifier.clipToBounds().then(swipe)) {
+    Box(modifier.clipToBounds()) {
         AnimatedContent(
             targetState = track,
             contentKey = { it.id },
@@ -449,7 +431,6 @@ private fun Cover(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        translationX = swiped
                         val scale = 1f + 0.15f * blur
                         scaleX = scale
                         scaleY = scale
@@ -485,24 +466,16 @@ private fun Cover(
             exit = fadeOut(tween(300)),
             modifier = Modifier.matchParentSize(),
         ) {
-            val (styleName, scale) = Looks.lyricStyles[Looks.lyrics.value]
-            val base = LocalDensity.current
-            val glass = if (styleName == "Glass") {
-                Modifier.padding(horizontal = 12.dp, vertical = 64.dp)
-                    .background(Color.White.copy(alpha = 0.12f), androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
-            } else {
-                Modifier
-            }
-            CompositionLocalProvider(LocalDensity provides Density(base.density, base.fontScale * scale)) {
-                Box(glass) {
-            LyricsView(
-                Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    // Full width: LyricsView keeps its own side margins.
-                    .padding(top = 68.dp, bottom = 104.dp),
-            )
-                }
+            val density = LocalDensity.current
+            val scale = listOf(0.85f, 1f, 1.25f).getOrElse(AppPrefs.lyricsSize) { 1f }
+            CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * scale)) {
+                LyricsView(
+                    Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        // Full width: LyricsView keeps its own side margins.
+                        .padding(top = 68.dp, bottom = 104.dp),
+                )
             }
         }
 
@@ -552,8 +525,6 @@ private fun Header(
                 Modifier.weight(1f).padding(horizontal = 12.dp).semantics(mergeDescendants = true) { heading() },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                val isPrivate by PrivateSession.on.collectAsStateWithLifecycle()
-                if (isPrivate) Text("PRIVATE SESSION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 if (source != null) {
                     Text(
                         stringResource(R.string.player_playing_from).uppercase(),
@@ -570,136 +541,11 @@ private fun Header(
                     )
                 }
             }
-            if (track != null) {
-                MoreMenu(track, sleepTimer, actions)
-            } else {
-                Spacer(Modifier.width(48.dp))
-            }
+            Spacer(Modifier.width(48.dp))
         }
     }
 }
 
-// ⋮: Share, Go to album, Go to artist, Up next, and the sleep timer's choices.
-@Composable
-private fun MoreMenu(track: Track, sleepTimer: SleepTimer?, actions: NowPlayingActions) {
-    var open by remember { mutableStateOf(false) }
-    var timerChoices by remember { mutableStateOf(false) }
-    val isPrivate by PrivateSession.on.collectAsStateWithLifecycle()
-    val toaster = LocalToaster.current
-    val rap by produceState(false, track.artistId) { value = AppGraph.player.isRap(track) }
-    Box {
-        BarIconButton(
-            icon = R.drawable.ic_more_vert,
-            contentDescription = stringResource(R.string.components_more_options),
-            onClick = {
-                timerChoices = false
-                open = true
-            },
-            onImage = true,
-        )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            fun pick(action: () -> Unit) {
-                open = false
-                action()
-            }
-            if (!timerChoices) {
-                MenuItem(R.string.player_share_song, R.drawable.ic_share) { pick(actions.onShare) }
-                if (track.albumId != null) MenuItem(R.string.player_go_to_album, R.drawable.ic_album) { pick { actions.onOpenAlbum(track) } }
-                if (track.artistId != null) MenuItem(R.string.player_go_to_artist, R.drawable.ic_artist) { pick { actions.onOpenArtist(track) } }
-                MenuItem(R.string.player_up_next, R.drawable.ic_queue_music) { pick(actions.onOpenQueue) }
-                DropdownMenuItem(
-                    text = { Text("Song radio") },
-                    onClick = {
-                        pick {
-                            AppGraph.scope.launch {
-                                try {
-                                    val songs = AppGraph.api.similarSongs(track.id)
-                                    AppGraph.player.playNext(songs, "Radio · ${track.title}")
-                                    toaster.show("Added ${songs.size} similar songs")
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (_: Exception) {
-                                    toaster.show("Couldn't start radio")
-                                }
-                            }
-                        }
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text("Theme: " + Looks.themes[Looks.theme.value].first) },
-                    onClick = { Looks.theme.value = (Looks.theme.value + 1) % Looks.themes.size },
-                )
-                DropdownMenuItem(
-                    text = { Text("Lyrics style: " + Looks.lyricStyles[Looks.lyrics.value].first) },
-                    onClick = { Looks.lyrics.value = (Looks.lyrics.value + 1) % Looks.lyricStyles.size },
-                )
-                if (rap) {
-                    DropdownMenuItem(
-                        text = { Text(if (Looks.vocal.value) "Vocal boost: On" else "Vocal boost: Off") },
-                        onClick = {
-                            Looks.vocal.value = !Looks.vocal.value
-                            AppGraph.player.applyVocalBoost(track)
-                        },
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text(if (Looks.bass.value) "Bass boost: On" else "Bass boost: Off") },
-                    onClick = {
-                        val on = !Looks.bass.value
-                        if (AppGraph.player.setBassBoost(on)) Looks.bass.value = on else toaster.show("Bass boost isn't available on this phone")
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(if (isPrivate) "End private session" else "Start private session") },
-                    onClick = { pick { PrivateSession.on.value = !isPrivate } },
-                )
-                HorizontalDivider()
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            sleepTimer?.let { stringResource(R.string.player_sleep_timer_set, stringResource(it.label)) }
-                                ?: stringResource(R.string.player_sleep_timer),
-                        )
-                    },
-                    leadingIcon = { Icon(painterResource(R.drawable.ic_bedtime), contentDescription = null) },
-                    trailingIcon = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
-                    onClick = { timerChoices = true },
-                )
-            } else {
-                SleepTimer.entries.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(option.label)) },
-                        trailingIcon = if (option == sleepTimer) {
-                            { Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
-                        } else {
-                            null
-                        },
-                        modifier = Modifier.semantics { selected = option == sleepTimer },
-                        onClick = { pick { actions.onSleepTimer(option) } },
-                    )
-                }
-                if (sleepTimer != null) {
-                    HorizontalDivider()
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.player_sleep_turn_off)) },
-                        onClick = { pick { actions.onSleepTimer(null) } },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MenuItem(text: Int, @DrawableRes icon: Int, onClick: () -> Unit) {
-    DropdownMenuItem(
-        text = { Text(stringResource(text)) },
-        leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
-        onClick = onClick,
-    )
-}
-
-// The title, the artist and album (each opens its page), and the heart. A new song's rise in.
 @Composable
 private fun TitleRow(state: PlayerState, liked: Boolean, actions: NowPlayingActions, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
@@ -1102,5 +948,20 @@ private fun NowPlayingPreview() {
                 actions = NowPlayingActions(),
             )
         }
+    }
+}
+
+// Drag the cover left for the next song, right for the one before.
+private fun Modifier.swipeToSkip(actions: NowPlayingActions): Modifier = pointerInput(Unit) {
+    var dragged = 0f
+    detectHorizontalDragGestures(
+        onDragStart = { dragged = 0f },
+        onDragEnd = {
+            if (dragged < -size.width / 4) actions.onNext()
+            if (dragged > size.width / 4) actions.onPrevious()
+        },
+    ) { change, amount ->
+        change.consume()
+        dragged += amount
     }
 }

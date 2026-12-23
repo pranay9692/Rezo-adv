@@ -1,6 +1,5 @@
 package com.radioactive11.rezo.data.library
 
-import com.radioactive11.rezo.player.PrivateSession
 import android.app.Application
 import com.radioactive11.rezo.R
 import com.radioactive11.rezo.data.Notices
@@ -82,10 +81,6 @@ class Likes(
         val id = track.id
         val before = id in _liked.value
         if (before == liked) return@async true
-        if (PrivateSession.on.value) {
-            notices.show("Private session: likes are paused")
-            return@async false
-        }
         known += id
         _liked.update { if (liked) it + id else it - id }
         try {

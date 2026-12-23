@@ -1,7 +1,5 @@
 package com.radioactive11.rezo.ui.home
 
-import com.radioactive11.rezo.data.model.TrendingAlbum
-import com.radioactive11.rezo.data.model.TrendingPlaylist
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -60,8 +58,6 @@ data class HomeState(
     val chartName: String? = null,
     // Null when the genres couldn't load (the section is left out).
     val genres: List<Genre>? = null,
-    val topPlaylists: List<TrendingPlaylist> = emptyList(),
-    val topAlbums: List<TrendingAlbum> = emptyList(),
     val selectedArtist: Artist? = null,
     // Each tapped artist's top songs, by artist id.
     val topSongs: Map<String, Loadable<List<RankedSong>>> = emptyMap(),
@@ -190,8 +186,6 @@ class HomeViewModel : ViewModel() {
                 state.copy(
                     phase = HomePhase.LOADED,
                     // An empty chart can arrive as null.
-                    topPlaylists = trending?.playlists ?: state.topPlaylists,
-                    topAlbums = trending?.albums ?: state.topAlbums,
                     chart = if (trending != null) rankChart(trending.songs.orEmpty()) else state.chart,
                     chartName = if (trending != null) trending.songsChartName?.ifEmpty { null } else state.chartName,
                     genres = genres ?: state.genres,

@@ -127,8 +127,8 @@ fun PlayShuffleButtons(
             onClick = onShuffle,
             enabled = enabled,
             colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = Palette.surfaceActive,
-                contentColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             modifier = Modifier.weight(1f).height(Sizes.actionButtonHeight),
         ) {

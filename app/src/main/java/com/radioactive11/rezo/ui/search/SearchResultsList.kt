@@ -180,7 +180,7 @@ private fun RecentRow(
         ) {
             when (item) {
                 is RecentSearches.Item.Query -> Box(
-                    Modifier.size(48.dp).background(Palette.gray850, CircleShape),
+                    Modifier.size(48.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(painterResource(R.drawable.ic_history), null, tint = Palette.gray400, modifier = Modifier.size(22.dp))
@@ -393,7 +393,7 @@ private fun TopResultCard(
             .padding(horizontal = Spacing.cardEdge)
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
-            .background(Palette.surfaceCard)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .combinedClickable(role = Role.Button, onClick = open, onLongClick = onLongClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,

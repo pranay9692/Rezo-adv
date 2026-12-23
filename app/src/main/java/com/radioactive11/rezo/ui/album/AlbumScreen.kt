@@ -186,7 +186,7 @@ fun AlbumContent(
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         // A square as wide as the screen, at most 80% of its height (a phone on its side).
-        val coverHeight = min(maxWidth * 1.25f, maxHeight * 0.8f)
+        val coverHeight = min(maxWidth, maxHeight * 0.8f)
         HeroPage(
             title = state.title,
             heroHeight = coverHeight,

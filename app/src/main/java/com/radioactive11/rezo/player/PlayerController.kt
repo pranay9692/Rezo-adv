@@ -1,7 +1,6 @@
 package com.radioactive11.rezo.player
 
-import com.radioactive11.rezo.AppGraph
-import com.radioactive11.rezo.ui.theme.Looks
+import com.radioactive11.rezo.data.AppPrefs
 import android.app.Application
 import android.content.ComponentName
 import android.os.SystemClock
@@ -429,6 +428,7 @@ class PlayerController(
 
     private fun play(item: QueueItem) {
         autoplayRequest += 1
+        AppPrefs.addRecent(item.track)
         start(item.track)
     }
 
@@ -491,7 +491,6 @@ class PlayerController(
 
     // Loads and plays `track` from the start.
     private fun start(track: Track) {
-        applyVocalBoost(track)
         connectService()
         request += 1
         val request = request
@@ -602,49 +601,6 @@ class PlayerController(
         )
         .build()
 
-    private var booster: android.media.audiofx.BassBoost? = null
-
-    // False when the phone has no bass boost.
-    fun setBassBoost(on: Boolean): Boolean = runCatching {
-        val boost = booster ?: android.media.audiofx.BassBoost(0, exo.audioSessionId).also { booster = it }
-        boost.setStrength(800)
-        boost.enabled = on
-    }.isSuccess
-
-    private var voice: android.media.audiofx.Equalizer? = null
-    private val rapArtists = mutableMapOf<String, Boolean>()
-
-    // Goes by the artist's genres: songs don't carry their own.
-    suspend fun isRap(track: Track): Boolean {
-        val id = track.artistId ?: return false
-        rapArtists[id]?.let { return it }
-        return runCatching {
-            AppGraph.api.artist(id).genreNames.orEmpty().any { it.contains("Rap") || it.contains("Hip-Hop") }
-        }.onSuccess { rapArtists[id] = it }.getOrDefault(false)
-    }
-
-    // Lifts the voice range and eases the bass, on rap only.
-    fun applyVocalBoost(track: Track) {
-        AppGraph.scope.launch {
-            val on = Looks.vocal.value && isRap(track)
-            runCatching {
-                val eq = voice ?: android.media.audiofx.Equalizer(0, exo.audioSessionId).also { voice = it }
-                val range = eq.bandLevelRange
-                for (i in 0 until eq.numberOfBands) {
-                    val band = i.toShort()
-                    val hz = eq.getCenterFreq(band) / 1000
-                    val level = when {
-                        hz in 500..5000 -> 600
-                        hz < 250 -> -300
-                        else -> 0
-                    }
-                    eq.setBandLevel(band, level.coerceIn(range[0].toInt(), range[1].toInt()).toShort())
-                }
-                eq.enabled = on
-            }
-        }
-    }
-
     // MARK: - Following the audio
 
     private fun buildExoPlayer(): ExoPlayer = ExoPlayer.Builder(context)
@@ -658,9 +614,14 @@ class PlayerController(
         // Keeps the phone (and Wi-Fi) awake enough to stream with the screen off.
         .setWakeMode(C.WAKE_MODE_NETWORK)
         .build()
-        .also { it.addListener(exoListener) }
+        .also {
+            it.addListener(exoListener)
+            SoundBoost.attach(it.audioSessionId)
+        }
 
     private val exoListener = object : Player.Listener {
+        override fun onAudioSessionIdChanged(audioSessionId: Int) = SoundBoost.attach(audioSessionId)
+
         override fun onPlaybackStateChanged(playbackState: Int) {
             if (playbackState == Player.STATE_ENDED && !fetching && exo.mediaItemCount > 0) songEnded()
         }

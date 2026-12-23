@@ -1,6 +1,6 @@
 package com.radioactive11.rezo.data.search
 
-import com.radioactive11.rezo.player.PrivateSession
+import com.radioactive11.rezo.data.AppPrefs
 import android.content.Context
 import androidx.core.content.edit
 import com.radioactive11.rezo.data.model.Track
@@ -74,9 +74,7 @@ class RecentSearches(context: Context) {
         }.orEmpty()
     }
 
-    fun add(item: Item) {
-        if (!PrivateSession.on.value) save(listOf(item) + _items.value.filter { it.id != item.id })
-    }
+    fun add(item: Item) = if (AppPrefs.privateSession) Unit else save(listOf(item) + _items.value.filter { it.id != item.id })
 
     fun remove(item: Item) = save(_items.value.filter { it.id != item.id })
 
