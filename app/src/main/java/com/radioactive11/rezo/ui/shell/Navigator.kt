@@ -25,7 +25,6 @@ enum class Tab(
 ) {
     Home(Route.Home, R.string.shell_tab_home, R.drawable.ic_home, R.drawable.ic_home_filled),
     New(Route.New, R.string.shell_tab_new, R.drawable.ic_grid_view, R.drawable.ic_grid_view),
-    Radio(Route.Radio, R.string.shell_tab_radio, R.drawable.ic_sensors, R.drawable.ic_sensors),
     Library(Route.Library, R.string.shell_tab_library, R.drawable.ic_library_music, R.drawable.ic_library_music_filled),
     Search(Route.Search, R.string.shell_tab_search, R.drawable.ic_search, R.drawable.ic_search_filled),
 }
@@ -166,12 +165,11 @@ fun rememberNavigator(): Navigator {
     val search = rememberNavBackStack(Route.Search)
     val library = rememberNavBackStack(Route.Library)
     val new = rememberNavBackStack(Route.New)
-    val radio = rememberNavBackStack(Route.Radio)
     val tab = rememberSaveable { mutableStateOf(Tab.Home) }
     val nowPlaying = rememberSaveable { mutableStateOf(false) }
     return remember(home, search, library, new, radio, tab, nowPlaying) {
         Navigator(
-            stacks = mapOf(Tab.Home to home, Tab.Search to search, Tab.Library to library, Tab.New to new, Tab.Radio to radio),
+            stacks = mapOf(Tab.Home to home, Tab.Search to search, Tab.Library to library, Tab.New to new),
             tabState = tab,
             nowPlayingState = nowPlaying,
         )

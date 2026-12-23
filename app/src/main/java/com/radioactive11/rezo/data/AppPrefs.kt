@@ -41,7 +41,7 @@ object AppPrefs {
         store = prefs
         theme = prefs.getString("theme", "dark") ?: "dark"
         accent = prefs.getInt("accent", 0)
-        lyricsSize = prefs.getInt("lyricsSize", 1)
+        lyricsSize = prefs.getInt("lyricsSize", 2)
         reduceMotion = prefs.getBoolean("reduceMotion", false)
         contrast = prefs.getBoolean("contrast", false)
         privateSession = prefs.getBoolean("privateSession", false)

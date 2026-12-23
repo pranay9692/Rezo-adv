@@ -1,5 +1,7 @@
 package com.radioactive11.rezo.ui.player
 
+import androidx.compose.ui.draw.blur
+import androidx.compose.foundation.border
 import com.radioactive11.rezo.ui.theme.rememberReduceMotion
 import com.radioactive11.rezo.data.AppPrefs
 import androidx.compose.ui.unit.Density
@@ -343,6 +345,9 @@ fun NowPlayingContent(
             return@BoxWithConstraints
         }
         val showLyrics = lyricsOn && hasLyrics
+        // The whole player takes its colour from this song's cover, under a gray veil.
+        Artwork(track.image, contentDescription = null, modifier = Modifier.matchParentSize().blur(80.dp), shape = ArtworkShape.Square)
+        Box(Modifier.matchParentSize().background(Color(0xFF1C1C1E).copy(alpha = 0.65f)))
         // A phone on its side is too short for the cover to take what the controls leave, so the
         // cover gets a fixed height and the screen scrolls.
         val short = maxHeight < 600.dp
@@ -448,6 +453,14 @@ private fun Cover(
                 .graphicsLayer { alpha = blur }
                 .background(Color.Black.copy(alpha = if (canBlur) 0.55f else 0.78f)),
         )
+        if (AppPrefs.lyricsSize == 2) {
+            // The glass sheet behind Glassy lyrics.
+            Box(
+                Modifier.matchParentSize().graphicsLayer { alpha = blur }.padding(10.dp)
+                    .background(Color.White.copy(alpha = 0.08f), androidx.compose.foundation.shape.RoundedCornerShape(32.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.18f), androidx.compose.foundation.shape.RoundedCornerShape(32.dp)),
+            )
+        }
         // Darker at the very top, behind the status bar, then melting into the background below.
         Box(
             Modifier.matchParentSize().background(
@@ -455,7 +468,7 @@ private fun Cover(
                     0f to Color.Black.copy(alpha = 0.55f),
                     0.24f to Color.Transparent,
                     0.55f to Color.Transparent,
-                    1f to Background,
+                    1f to Background.copy(alpha = 0.3f),
                 ),
             ),
         )
@@ -467,7 +480,7 @@ private fun Cover(
             modifier = Modifier.matchParentSize(),
         ) {
             val density = LocalDensity.current
-            val scale = listOf(0.85f, 1f, 1.25f).getOrElse(AppPrefs.lyricsSize) { 1f }
+            val scale = listOf(1f, 1.25f, 1.1f).getOrElse(AppPrefs.lyricsSize) { 1f }
             CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * scale)) {
                 LyricsView(
                     Modifier

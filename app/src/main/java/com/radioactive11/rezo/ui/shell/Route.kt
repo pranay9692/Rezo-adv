@@ -27,9 +27,6 @@ sealed interface Route : NavKey {
     @Serializable
     data object New : Route
 
-    @Serializable
-    data object Radio : Route
-
     // An artist's page, by Apple Music artist id. [name] shows in the header straight away.
     @Serializable
     data class Artist(val id: String, val name: String? = null) : Route

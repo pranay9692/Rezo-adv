@@ -15,7 +15,6 @@ import androidx.compose.ui.semantics.Role
 import com.radioactive11.rezo.data.AppPrefs
 import com.radioactive11.rezo.ui.tabs.HomeTab
 import com.radioactive11.rezo.ui.tabs.NewTab
-import com.radioactive11.rezo.ui.tabs.RadioTab
 import com.radioactive11.rezo.ui.tabs.SettingsOverlay
 import com.radioactive11.rezo.ui.theme.RezoTheme
 import androidx.compose.animation.ContentTransform
@@ -253,7 +252,6 @@ private fun Dark(content: @Composable () -> Unit) {
 private val screens = entryProvider<NavKey> {
     entry<Route.Home> { HomeTab() }
     entry<Route.New> { NewTab() }
-    entry<Route.Radio> { RadioTab() }
     entry<Route.Search> { SearchScreen() }
     entry<Route.Library> { LibraryScreen() }
     entry<Route.Artist> { Dark { ArtistScreen(id = it.id, name = it.name) } }

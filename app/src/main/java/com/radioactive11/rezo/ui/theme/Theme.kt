@@ -106,7 +106,10 @@ fun isAppDark(): Boolean = when (AppPrefs.theme) {
 @Composable
 fun RezoTheme(dark: Boolean = isAppDark(), content: @Composable () -> Unit) {
     var colors = if (dark) RezoColorScheme else LightColors
-    colors = colors.copy(primary = Accents.getOrElse(AppPrefs.accent) { Accents[0] }.second)
+    colors = colors.copy(
+        primary = if (dark) Color(0xFFE5E5EA) else Color(0xFF3A3A3C),
+        onPrimary = if (dark) Color.Black else Color.White,
+    )
     if (AppPrefs.contrast) {
         colors = colors.copy(
             onSurfaceVariant = if (dark) Palette.gray200 else Color(0xFF2A2A2F),

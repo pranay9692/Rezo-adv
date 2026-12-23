@@ -36,7 +36,6 @@ import com.radioactive11.rezo.data.AppPrefs
 import com.radioactive11.rezo.player.SleepTimer
 import com.radioactive11.rezo.player.SoundBoost
 import com.radioactive11.rezo.ui.components.GlassCard
-import com.radioactive11.rezo.ui.theme.Accents
 import kotlinx.coroutines.launch
 
 // Change these to your own repository.
@@ -75,9 +74,8 @@ fun SettingsOverlay() {
                 Choices("Theme", listOf("Dark", "Light", "Phone"), listOf("dark", "light", "phone").indexOf(AppPrefs.theme)) {
                     AppPrefs.chooseTheme(listOf("dark", "light", "phone")[it])
                 }
-                Choices("Colour", Accents.map { it.first }, AppPrefs.accent, AppPrefs::chooseAccent)
                 Toggle("Reduce motion", "Stops moving covers and animations", AppPrefs.reduceMotion, AppPrefs::updateReduceMotion)
-                Choices("Lyrics", listOf("Compact", "Classic", "Large"), AppPrefs.lyricsSize, AppPrefs::chooseLyricsSize)
+                Choices("Lyrics", listOf("Classic", "Large", "Glassy"), AppPrefs.lyricsSize, AppPrefs::chooseLyricsSize)
                 Toggle("Increase contrast", "Brighter secondary text and lines", AppPrefs.contrast, AppPrefs::updateContrast)
             }
 

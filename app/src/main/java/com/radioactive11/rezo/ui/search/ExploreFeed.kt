@@ -1,5 +1,6 @@
 package com.radioactive11.rezo.ui.search
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -126,15 +127,16 @@ internal fun LazyListScope.exploreFeed(state: ExploreState, playing: NowPlaying,
         item(key = "genres-header", contentType = "header") {
             SectionHeader(
                 title = stringResource(R.string.search_genres),
-                actionLabel = stringResource(R.string.search_all_genres),
-                onClick = actions.onAllGenres,
             )
         }
-        item(key = "genres", contentType = "genres") {
-            Shelf(modifier = Modifier.padding(top = Spacing.s2), spacing = 10.dp) {
-                items(tiles, key = { it.id }) { genre ->
-                    GenreTile(name = genre.name, genreId = genre.id, imageUrl = genre.image, onClick = { actions.onGenre(genre) })
+        items(tiles.chunked(2), key = { it.first().id }) { pair ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                pair.forEach { genre ->
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        GenreTile(name = genre.name, genreId = genre.id, imageUrl = genre.image, onClick = { actions.onGenre(genre) })
+                    }
                 }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -219,7 +221,7 @@ private fun PlaylistCard(
             Text(
                 text = kicker.uppercase(),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.05.em),
-                color = MaterialTheme.colorScheme.primary,
+                color = Color.White,
                 maxLines = 1,
             )
             Text(

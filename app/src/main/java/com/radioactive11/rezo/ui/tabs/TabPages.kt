@@ -131,11 +131,11 @@ fun HomeTab(modifier: Modifier = Modifier) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     pair.forEach { playlist ->
                         GlassCard(
-                            Modifier.weight(1f).clip(RoundedCornerShape(28.dp))
+                            Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
                                 .clickable { navigator.open(Route.Playlist(playlist.id, playlist.title)) },
                         ) {
                             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Cover(playlist.coverImages.firstOrNull(), 44.dp, CircleShape)
+                                Cover(playlist.coverImages.firstOrNull(), 56.dp, RoundedCornerShape(6.dp))
                                 Text(
                                     playlist.title,
                                     style = MaterialTheme.typography.labelLarge,
@@ -152,7 +152,7 @@ fun HomeTab(modifier: Modifier = Modifier) {
         }
         if (filter == 2) return@Page
         if (mixes.isNotEmpty()) {
-            item { Title("Your top mixes") }
+            item { Title("Made for you") }
             item {
                 Shelf {
                     items(mixes, key = { it.id }) { track ->
@@ -188,124 +188,73 @@ fun HomeTab(modifier: Modifier = Modifier) {
 
 // MARK: - New
 
+private val Explore = listOf(
+    "Updated playlists" to listOf("Today’s hits", "Bollywood hits", "Punjabi hits", "Movie soundtracks", "Dune soundtrack"),
+    "Listening in India" to listOf("Fred again..", "Arijit Singh", "AP Dhillon", "Anirudh"),
+    "Top songs of 2026" to listOf("Global hits 2026", "US hits 2026", "India hits 2026"),
+    "DJ mixes" to listOf("Fred again.. mix", "Boiler Room", "Tomorrowland mix", "DJ Snake mix"),
+    "Decades" to listOf("80s hits", "90s hits", "2000s hits", "2010s hits"),
+    "Mood and activities" to listOf("Chill", "Workout", "Party", "Focus", "Sleep", "Romance"),
+)
+
 @Composable
 fun NewTab(modifier: Modifier = Modifier) {
     val model = viewModel { ChartsViewModel() }
     val charts by model.state.collectAsStateWithLifecycle()
-    val navigator = LocalNavigator.current
+    val scope = rememberCoroutineScope()
+    val toaster = LocalToaster.current
+    fun play(query: String) {
+        scope.launch {
+            val songs = attempt { AppGraph.api.searchSongs(query) }.orEmpty().map { it.toTrack() }
+            if (songs.isEmpty()) toaster.show("Couldn’t load $query")
+            else AppGraph.player.startList(songs, false, query)
+        }
+    }
 
     Page("New", modifier) {
         status(charts, model::load)
-        charts.trending?.albums?.takeIf { it.isNotEmpty() }?.let { albums ->
-            item {
-                Shelf {
-                    items(albums.take(6), key = { it.id }) { album ->
-                        Tile(album.image, album.name, album.artistName, 300.dp) {
-                            navigator.open(Route.Album(album.id, album.name))
-                        }
-                    }
-                }
-            }
-        }
         charts.trending?.playlists?.takeIf { it.isNotEmpty() }?.let { lists ->
-            item { Title("Top charts") }
-            item { PlaylistShelf(lists) }
+            item { Title("Featured playlists") }
+            item { PlaylistShelf(lists.take(6), 300.dp) }
         }
         charts.trending?.songs?.takeIf { it.isNotEmpty() }?.let { songs ->
             item { Title("Best songs right now") }
             item { SongColumns(songs.map { it.toTrack() }, "Best songs right now") }
         }
-        charts.trending?.albums?.drop(6)?.takeIf { it.isNotEmpty() }?.let { albums ->
-            item { Title("More top albums") }
+        charts.trending?.albums?.takeIf { it.isNotEmpty() }?.let { albums ->
+            item { Title("Albums people are playing") }
             item { AlbumShelf(albums) }
         }
-        if (charts.genres.isNotEmpty()) {
-            item { Title("More to explore") }
+        Explore.forEach { (title, names) ->
+            item { Title(title) }
             item {
-                GlassCard(Modifier.padding(horizontal = 16.dp)) {
-                    Text(
-                        "Browse all genres",
-                        modifier = Modifier.fillMaxWidth().clickable { navigator.open(Route.AllGenres) }.padding(20.dp),
-                    )
+                Shelf {
+                    items(names) { name ->
+                        GlassCard(Modifier.width(160.dp).height(100.dp).clip(RoundedCornerShape(16.dp)).clickable { play(name) }) {
+                            Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
+                        }
+                    }
                 }
             }
+        }
+        charts.trending?.playlists?.takeIf { it.isNotEmpty() }?.let { lists ->
+            item { Title("Charts") }
+            item { PlaylistShelf(lists) }
+        }
+        if (charts.genres.isNotEmpty()) {
+            item { Title("Genres") }
+            item { GenreRow(charts.genres) }
         }
     }
 }
 
-// MARK: - Radio
-
 @Composable
-fun RadioTab(modifier: Modifier = Modifier) {
-    val model = viewModel { ChartsViewModel() }
-    val charts by model.state.collectAsStateWithLifecycle()
-    val library by AppGraph.library.state.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-    val toaster = LocalToaster.current
-    var tuning by rememberSaveable { mutableStateOf<String?>(null) }
-    // A page closed while tuning shouldn't stay stuck on it.
-    LaunchedEffect(Unit) { tuning = null }
-
-    fun tune(name: String, load: suspend () -> List<Track>) {
-        if (tuning != null) return
-        tuning = name
-        scope.launch {
-            val songs = attempt(load)
-            tuning = null
-            if (songs.isNullOrEmpty()) {
-                toaster.show("Couldn’t start $name radio")
-            } else {
-                AppGraph.player.startList(songs.shuffled(), false, "$name radio")
-            }
-        }
-    }
-
-    Page("Radio", modifier) {
-        tuning?.let { item { Text("Starting $it radio…", modifier = Modifier.padding(horizontal = Edge)) } }
-        status(charts, model::load)
-        charts.trending?.playlists?.takeIf { it.isNotEmpty() }?.let { lists ->
-            item { Title("Countries and charts") }
-            item {
-                Shelf {
-                    items(lists, key = { it.id }) { list ->
-                        Tile(list.image, list.name, "Radio", 150.dp) {
-                            tune(list.name) { AppGraph.api.topPlaylist(list.id).tracks.orEmpty().map { it.toTrack() } }
-                        }
-                    }
-                }
-            }
-        }
-        if (library.artists.isNotEmpty()) {
-            item { Title("Your artists") }
-            item {
-                Shelf {
-                    items(library.artists, key = { it.amId }) { artist ->
-                        Tile(artist.image, artist.title, "Radio", 120.dp, CircleShape) {
-                            tune(artist.title) { AppGraph.catalog.artistRadio(artist.amId) }
-                        }
-                    }
-                }
-            }
-        }
-        if (charts.genres.isNotEmpty()) {
-            item { Title("Genres") }
-            items(charts.genres.chunked(2)) { pair ->
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    pair.forEach { genre ->
-                        GlassCard(
-                            Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).clickable {
-                                tune(genre.name) {
-                                    // A few songs from several of the genre's top albums.
-                                    AppGraph.api.genreChart(genre.id).albums.orEmpty().shuffled().take(5)
-                                        .flatMap { attempt { AppGraph.catalog.albumTracks(it.id) }.orEmpty().shuffled().take(4) }
-                                }
-                            },
-                        ) {
-                            Text(genre.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(18.dp))
-                        }
-                    }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                }
+private fun GenreRow(genres: List<Genre>) {
+    val navigator = LocalNavigator.current
+    Shelf {
+        items(genres, key = { it.id }) { genre ->
+            GlassCard(Modifier.width(160.dp).clip(RoundedCornerShape(16.dp)).clickable { navigator.open(Route.Genre(genre.id, genre.name)) }) {
+                Text(genre.name, maxLines = 1, modifier = Modifier.padding(18.dp))
             }
         }
     }
@@ -396,11 +345,11 @@ private fun AlbumShelf(albums: List<TrendingAlbum>) {
 }
 
 @Composable
-private fun PlaylistShelf(lists: List<TrendingPlaylist>) {
+private fun PlaylistShelf(lists: List<TrendingPlaylist>, width: Dp = 160.dp) {
     val navigator = LocalNavigator.current
     Shelf {
         items(lists, key = { it.id }) { list ->
-            Tile(list.image, list.name, list.curatorName ?: "Chart", 160.dp) {
+            Tile(list.image, list.name, list.curatorName ?: "Chart", width) {
                 navigator.open(Route.TopPlaylist(list.id, list.name))
             }
         }

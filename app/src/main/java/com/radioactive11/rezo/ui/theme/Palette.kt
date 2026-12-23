@@ -25,12 +25,12 @@ object Palette {
     val white = Color(0xFFFFFFFF)
 
     // Pulse, the one brand accent (playing state, focus, live).
-    val pulse300 = Color(0xFFFFB08F)
-    val pulse400 = Color(0xFFFF8A63)
-    val pulse500 = Color(0xFFFF6A3D)
-    val pulse600 = Color(0xFFE8521F)
-    val pulse700 = Color(0xFFB83C12)
-    val pulseAlpha15 = Color(0x26FF6A3D)
+    val pulse300 = Color(0xFFF2F2F7)
+    val pulse400 = Color(0xFFE5E5EA)
+    val pulse500 = Color(0xFFC7C7CC)
+    val pulse600 = Color(0xFFAEAEB2)
+    val pulse700 = Color(0xFF636366)
+    val pulseAlpha15 = Color(0x26C7C7CC)
 
     // Semantic colours.
     val green500 = Color(0xFF3DDC84)
