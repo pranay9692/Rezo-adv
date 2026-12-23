@@ -277,6 +277,7 @@ private fun NowPlayingScreen(onClose: () -> Unit, modifier: Modifier = Modifier)
             onCycleRepeat = player::cycleRepeat,
             onToggleLike = toggleLike@{
                 val song = track ?: return@toggleLike
+                val wasLiked = song.id in liked
                 scope.launch {
                     if (likes.set(song, !wasLiked)) toaster.show(if (wasLiked) unlikedText else likedText)
                 }
