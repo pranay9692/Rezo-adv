@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text on the Home tab (ui/home). -->
+<resources>
+    <!-- Top bar -->
+    <string name="home_title">Home</string>
+
+    <!-- Your artists -->
+    <string name="home_your_artists">Your artists</string>
+    <string name="home_follow_title">You’re not following anyone yet</string>
+    <string name="home_follow_message">Pick a few artists and we’ll build your home around them.</string>
+    <string name="home_pick_artists">Pick artists</string>
+
+    <!-- Following (Your artists' "See all") -->
+    <string name="home_following">Following</string>
+    <plurals name="home_following_count">
+        <item quantity="one">%d artist</item>
+        <item quantity="other">%d artists</item>
+    </plurals>
+    <string name="home_following_failed">Your artists didn’t load</string>
+    <!-- Under an artist's name when they have no genre. -->
+    <string name="home_artist">Artist</string>
+
+    <!-- Pick artists (as rezo-web's onboarding words it) -->
+    <string name="home_pick_title">Who do you love listening to?</string>
+    <!-- %1$d: how many to pick (6). -->
+    <string name="home_pick_message">Pick at least %1$d artists. We’ll suggest more like them as you go, and build your home around your picks.</string>
+    <string name="home_pick_search">Search artists</string>
+    <string name="home_pick_search_failed">Search isn’t working right now</string>
+    <!-- %1$s: what was typed. -->
+    <string name="home_pick_no_match">No artists match “%1$s”</string>
+    <string name="home_pick_no_match_message">Check the spelling and try again.</string>
+    <!-- %1$d: how many, %2$s: what was typed. -->
+    <plurals name="home_pick_results">
+        <item quantity="one">%1$d result for “%2$s”</item>
+        <item quantity="other">%1$d results for “%2$s”</item>
+    </plurals>
+    <!-- Under a suggested artist for a few seconds. %1$s: the pick they're like. -->
+    <string name="home_pick_like">Like %1$s</string>
+    <!-- The tray. %1$d: how many to pick (6). -->
+    <string name="home_pick_start">Pick %1$d to get started</string>
+    <plurals name="home_pick_to_go">
+        <item quantity="one">%d more to go</item>
+        <item quantity="other">%d more to go</item>
+    </plurals>
+    <string name="home_pick_enough">Nice taste. Add more, or continue.</string>
+    <plurals name="home_pick_count">
+        <item quantity="one">%d artist picked</item>
+        <item quantity="other">%d artists picked</item>
+    </plurals>
+    <!-- Read out by TalkBack for "3/6". -->
+    <string name="home_pick_count_spoken">%1$d of %2$d picked</string>
+    <string name="home_pick_continue">Continue</string>
+    <!-- While the picks save. -->
+    <string name="home_pick_building">Building your home</string>
+    <string name="home_pick_mixing">Mixing your first playlists…</string>
+    <!-- %1$s: who, e.g. "A, B and 2 more". -->
+    <string name="home_pick_not_added">We couldn’t add %1$s. Everyone else is in.</string>
+    <string name="home_pick_and">%1$s and %2$s</string>
+    <plurals name="home_pick_more">
+        <item quantity="one">%d more</item>
+        <item quantity="other">%d more</item>
+    </plurals>
+    <!-- Why saving the picks failed. -->
+    <string name="home_pick_offline">We couldn’t reach Rezo. Check your connection and try again.</string>
+    <string name="home_pick_signed_out">Your session expired. Log in again and retry.</string>
+    <string name="home_pick_rejected">Something was off with those picks. Try again.</string>
+    <string name="home_pick_save_failed">We couldn’t save your picks. Try again.</string>
+    <string name="home_pick_none_added">We couldn’t add any of those artists. Try picking different ones.</string>
+
+    <!-- Songs: the chart, or the tapped artist's top songs -->
+    <string name="home_trending">Trending</string>
+    <string name="home_top_songs">Top songs</string>
+    <!-- Where the songs play from, as the player shows it. %1$s: the artist. -->
+    <string name="home_top_songs_of">Top songs · %1$s</string>
+    <!-- Read out by TalkBack for the chip that closes an artist's top songs. %1$s: the artist. -->
+    <string name="home_close_artist">Close %1$s’s top songs and go back to Trending</string>
+    <string name="home_charts_unavailable">Charts aren’t available right now. Try again in a bit.</string>
+    <string name="home_top_songs_unavailable">Top songs aren’t available right now.</string>
+    <string name="home_no_songs">No songs to show yet.</string>
+    <!-- Read out by TalkBack for a top-3 card. %1$d: its rank, %2$s: the song, %3$s: the artist. -->
+    <string name="home_play_song">Play number %1$d, %2$s by %3$s</string>
+    <string name="home_pause_song">Pause number %1$d, %2$s by %3$s</string>
+    <string name="home_loading_songs">Loading songs</string>
+
+    <!-- Genres -->
+    <string name="home_genres">Genres</string>
+    <string name="home_all_genres">All genres</string>
+
+    <!-- Home couldn't load -->
+    <string name="home_failed_title">Home didn’t load</string>
+</resources>
