@@ -1,5 +1,6 @@
 package com.radioactive11.rezo.ui.shell
 
+import com.radioactive11.rezo.ui.tabs.MixScreen
 import com.radioactive11.rezo.ui.components.Snowfall
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.foundation.BorderStroke
@@ -263,6 +264,7 @@ private val screens = entryProvider<NavKey> {
     entry<Route.Genre> { Dark { GenreScreen(id = it.id, name = it.name, imageUrl = it.imageUrl) } }
     entry<Route.AllGenres> { AllGenresScreen() }
     entry<Route.TopPlaylist> { Dark { TopPlaylistScreen(id = it.id, name = it.name) } }
+    entry<Route.Mix> { Dark { MixScreen(it.name, it.artistId) } }
     entry<Route.Following> { FollowingScreen() }
     entry<Route.PickArtists> { PickArtistsScreen() }
 }

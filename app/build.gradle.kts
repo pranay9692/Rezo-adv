@@ -8,8 +8,8 @@ plugins {
 
 // The version people see (1.2.0) and the build number Android uses to tell which copy is newer.
 // The release workflow sets both from the tag: ./gradlew assembleRelease -PversionName=1.2.0 -PversionCode=7
-val appVersionName = providers.gradleProperty("versionName").getOrElse("2.0")
-val appVersionCode = providers.gradleProperty("versionCode").getOrElse("2").toInt()
+val appVersionName = providers.gradleProperty("versionName").getOrElse("3.0")
+val appVersionCode = providers.gradleProperty("versionCode").getOrElse("3").toInt()
 
 // The key every release is signed with. A phone only installs an update over the app when both
 // were signed with the same key, so this key must never change or leak. It lives outside the repo:

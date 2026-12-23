@@ -55,7 +55,7 @@ fun SettingsOverlay() {
     val user by AppGraph.auth.user.collectAsStateWithLifecycle()
     val player by AppGraph.player.state.collectAsStateWithLifecycle()
     val links = LocalUriHandler.current
-    val version = "Rezo 2.0, modified version by Pranay"
+    val version = "Rezo 3.0, modified version by Pranay"
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -87,6 +87,11 @@ fun SettingsOverlay() {
 
             GlassCard {
                 SettingRow("Festies", if (AppPrefs.christmas) "Christmas is on" else "Off", onClick = { festies = true })
+            }
+
+            Heading("Your week")
+            GlassCard {
+                SettingRow("Most played", AppPrefs.weekSummary(), onClick = {})
             }
 
             Heading("Sound and playback")

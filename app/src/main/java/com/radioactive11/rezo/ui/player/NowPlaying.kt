@@ -486,7 +486,7 @@ private fun Cover(
                         Brush.linearGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.03f), Color.White.copy(alpha = 0.10f))),
                         androidx.compose.foundation.shape.RoundedCornerShape(32.dp),
                     )
-                    .border(1.dp, Color.White.copy(alpha = 0.18f), androidx.compose.foundation.shape.RoundedCornerShape(32.dp)),
+                    .border(1.dp, Color.White.copy(alpha = 0.07f), androidx.compose.foundation.shape.RoundedCornerShape(32.dp)),
             )
         }
         // Darker at the very top, behind the status bar, then melting into the background below.

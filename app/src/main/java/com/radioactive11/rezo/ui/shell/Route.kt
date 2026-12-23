@@ -50,6 +50,10 @@ sealed interface Route : NavKey {
     data class Genre(val id: String, val name: String, val imageUrl: String? = null) : Route
 
     // Every genre's tile.
+    // A New or Home card's song list; [artistId] for a Made for you mix.
+    @Serializable
+    data class Mix(val name: String, val artistId: String? = null) : Route
+
     @Serializable
     data object AllGenres : Route
 

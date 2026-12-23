@@ -1,5 +1,17 @@
 package com.radioactive11.rezo.ui.tabs
 
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.async
+import com.radioactive11.rezo.data.model.AlbumWithTracks
+import com.radioactive11.rezo.data.model.AlbumResult
+import com.radioactive11.rezo.ui.components.TrackRow
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Color
@@ -25,7 +37,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -168,10 +179,7 @@ fun HomeTab(modifier: Modifier = Modifier) {
                 Shelf {
                     items(made, key = { it.artistId }) { pick ->
                         Tile(pick.image, "${pick.name} mix", "From your week", 150.dp) {
-                            scope.launch {
-                                val songs = attempt { AppGraph.catalog.artistRadio(pick.artistId) }
-                                if (!songs.isNullOrEmpty()) AppGraph.player.startList(songs, true, "${pick.name} mix")
-                            }
+                            navigator.open(Route.Mix("${pick.name} mix", pick.artistId))
                         }
                     }
                 }
@@ -199,18 +207,60 @@ fun HomeTab(modifier: Modifier = Modifier) {
 
 // MARK: - New
 
-private val Explore = listOf(
-    "Updated playlists" to listOf("Today’s hits", "New pop", "New rap", "New Punjabi songs"),
-    "At the movies" to listOf("Avengers Doomsday soundtrack", "Dune Part Three soundtrack", "Hollywood movie songs"),
-    "Moods" to listOf("Happy pop", "Love songs", "Romantic pop", "Chill pop", "Workout", "Party"),
+// A card that opens more cards.
+private val Categories = mapOf(
+    "Moods" to listOf("Happy songs", "Love songs", "Sad songs", "Chill songs", "Romantic songs", "Party songs", "Workout songs", "Focus music", "Sleep music"),
+    "Languages" to listOf("English songs", "Punjabi songs", "Hindi songs", "Tamil songs", "Korean songs", "Spanish songs"),
     "Rap" to listOf("Rap hits", "Kendrick Lamar", "Travis Scott", "Drake"),
     "Punjabi artists" to listOf("AP Dhillon", "Karan Aujla", "Diljit Dosanjh", "Shubh"),
     "Indie and deep" to listOf("Indie hits", "Indie pop", "Deep house", "Fred again.."),
-    "Old, big again" to listOf("2010s hits", "Justin Bieber", "Drake 2010s"),
-    "Top songs of 2026" to listOf("Global hits 2026", "US hits 2026"),
+    "Decades" to listOf("80s hits", "90s hits", "2000s hits", "2010s hits"),
     "DJ mixes" to listOf("Fred again.. mix", "Boiler Room", "Tomorrowland mix", "DJ Snake mix"),
-    "Decades" to listOf("80s hits", "90s hits", "2000s hits"),
 )
+
+private val Films = listOf("Avengers Doomsday soundtrack", "Dune Part Three soundtrack")
+
+// Cards that name a film or an artist get that release's own cover. Others stay a plain colour,
+// rather than borrowing art from some unrelated song.
+private val Artists = setOf("Drake", "Justin Bieber", "Kendrick Lamar", "Travis Scott", "AP Dhillon", "Karan Aujla", "Diljit Dosanjh", "Shubh", "Fred again..")
+
+private suspend fun releasesFor(name: String): List<AlbumResult> {
+    val film = name.endsWith(" soundtrack")
+    if (!film && name !in Artists) return emptyList()
+    val query = name.removeSuffix(" soundtrack")
+    return attempt { AppGraph.api.searchAlbums(query) }.orEmpty().filter { album ->
+        if (film) query.split(" ").all { album.title.contains(it, ignoreCase = true) }
+        else album.artistName?.contains(query, ignoreCase = true) == true
+    }
+}
+
+// The newest albums in the chart, by their real release dates.
+@Composable
+private fun LatestReleases(albums: List<TrendingAlbum>) {
+    val navigator = LocalNavigator.current
+    val releases by produceState(emptyList<AlbumWithTracks>(), albums) {
+        value = coroutineScope {
+            albums.take(20).map { async { attempt { AppGraph.catalog.album(it.id) } } }.awaitAll()
+        }.filterNotNull().filter { it.releaseDate?.length == 10 }.sortedByDescending { it.releaseDate }.take(12)
+    }
+    val weekAgo = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        .format(java.util.Date(System.currentTimeMillis() - 7 * 86_400_000L))
+    val (week, older) = releases.partition { it.releaseDate.orEmpty() >= weekAgo }
+    listOf("New this week" to week, "Recent releases" to older).forEach { (title, list) ->
+        if (list.isNotEmpty()) {
+            Column {
+                Title(title)
+                Shelf {
+                    items(list) { album ->
+                        Tile(album.image, album.title, "${album.artistName.orEmpty()} · ${album.releaseDate}", 160.dp) {
+                            navigator.open(Route.Album(album.amId, album.title))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 // The charts are mostly carols in late December: keep only three.
 private val Carol = Regex("christmas|xmas|santa|jingle|holiday|mistletoe|snow", RegexOption.IGNORE_CASE)
@@ -223,15 +273,105 @@ private fun List<Track>.fewerCarols(): List<Track> {
 @Composable
 private fun CardShelf(names: List<String>) {
     val scope = rememberCoroutineScope()
-    val toaster = LocalToaster.current
+    val navigator = LocalNavigator.current
     Shelf {
         items(names) { name ->
+            // A card opens its song list. Nothing plays until you ask.
             CoverCard(name) {
                 scope.launch {
-                    val songs = attempt { AppGraph.api.searchSongs(name) }.orEmpty().map { it.toTrack() }
-                    if (songs.isEmpty()) toaster.show("Couldn’t load $name")
-                    else AppGraph.player.startList(songs, false, name)
+                    val film = if (name.endsWith(" soundtrack")) releasesFor(name).firstOrNull() else null
+                    navigator.open(if (film != null) Route.Album(film.id, film.title) else Route.Mix(name))
                 }
+            }
+        }
+    }
+}
+
+// A card's page: banner, name, how long it is, then the songs.
+@Composable
+fun MixScreen(name: String, artistId: String?) {
+    val navigator = LocalNavigator.current
+    val types = Categories[name]
+    if (types != null) {
+        Page(name, Modifier) {
+            item { TextButton(onClick = { navigator.back() }) { Text("Back") } }
+            items(types.chunked(2)) { pair -> CardShelf(pair) }
+        }
+        return
+    }
+    val albums by produceState(emptyList<AlbumResult>(), name) {
+        value = if (artistId == null) attempt { AppGraph.api.searchAlbums(name) }.orEmpty().take(10) else emptyList()
+    }
+    var tries by remember { mutableStateOf(0) }
+    val loaded by produceState<List<Track>?>(null, tries) {
+        value = null
+        value = attempt {
+            if (artistId != null) AppGraph.catalog.artistRadio(artistId)
+            else AppGraph.api.searchSongs(name).map { it.toTrack() }
+        }.orEmpty()
+    }
+    val songs = loaded.orEmpty()
+    val page = MaterialTheme.colorScheme.background
+
+    LazyColumn(Modifier.fillMaxSize().background(page), contentPadding = PaddingValues(bottom = 48.dp)) {
+        item {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
+                Artwork(
+                    cardCovers["${AppPrefs.today()} $name"] ?: songs.firstOrNull()?.image,
+                    pixels = 800,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    shape = RectangleShape,
+                )
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to page)))
+                TextButton(
+                    onClick = { navigator.back() },
+                    modifier = Modifier.statusBarsPadding().padding(8.dp).background(Color.Black.copy(alpha = 0.6f), CircleShape),
+                ) { Text("Back", color = Color.White) }
+                Text(
+                    name,
+                    style = MaterialTheme.typography.headlineLarge,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(Edge),
+                )
+            }
+        }
+        if (loaded == null) {
+            item { Box(Modifier.fillMaxWidth().padding(32.dp), Alignment.Center) { CircularProgressIndicator() } }
+        } else if (songs.isEmpty()) {
+            item { TextButton(onClick = { tries++ }) { Text("Couldn’t load. Try again") } }
+        } else {
+            item {
+                Column(Modifier.padding(horizontal = Edge)) {
+                    Text(
+                        "${songs.size} songs · ${(songs.sumOf { it.durationSec ?: 0.0 } / 60).toInt()} min",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Button(onClick = { AppGraph.player.startList(songs, false, name) }) { Text("Play") }
+                        OutlinedButton(onClick = { AppGraph.player.startList(songs, true, name) }) { Text("Shuffle") }
+                    }
+                }
+            }
+            if (albums.isNotEmpty()) {
+                item { Title("Albums") }
+                item {
+                    Shelf {
+                        items(albums) { album ->
+                            Tile(album.image, album.title, album.artistName.orEmpty(), 140.dp) {
+                                navigator.open(Route.Album(album.id, album.title))
+                            }
+                        }
+                    }
+                }
+                item { Title("Songs") }
+            }
+            itemsIndexed(songs) { index, track ->
+                TrackRow(
+                    title = track.title,
+                    subtitle = track.artist,
+                    artworkUrl = track.image,
+                    onClick = { AppGraph.player.play(songs, index, name) },
+                )
             }
         }
     }
@@ -252,6 +392,7 @@ fun NewTab(modifier: Modifier = Modifier) {
             item { Title("Merry Christmas 🎄") }
             item { CardShelf(listOf("Christmas hits", "Christmas classics")) }
         }
+        charts.trending?.albums?.takeIf { it.isNotEmpty() }?.let { item { LatestReleases(it) } }
         charts.trending?.songs?.takeIf { it.isNotEmpty() }?.let { songs ->
             item { Title("Best songs right now") }
             item { SongColumns(songs.map { it.toTrack() }.fewerCarols(), "Best songs right now") }
@@ -260,10 +401,12 @@ fun NewTab(modifier: Modifier = Modifier) {
             item { Title("Albums people are playing") }
             item { AlbumShelf(albums) }
         }
-        Explore.forEach { (title, names) ->
-            item { Title(title) }
-            item { CardShelf(names) }
-        }
+        item { Title("At the movies") }
+        item { CardShelf(Films) }
+        item { Title("Old songs, big again") }
+        item { CardShelf(listOf("2010s hits", "Justin Bieber", "Drake")) }
+        item { Title("Browse") }
+        item { CardShelf(Categories.keys.toList()) }
         charts.trending?.playlists?.takeIf { it.isNotEmpty() }?.let { lists ->
             item { Title("Charts") }
             item { PlaylistShelf(lists) }
@@ -300,9 +443,8 @@ private fun CoverCard(name: String, onClick: () -> Unit) {
     val key = "$day $name"
     LaunchedEffect(key) {
         if (key !in cardCovers) {
-            val found = attempt { AppGraph.api.searchSongs(name) }.orEmpty().map { it.toTrack().image }
-                .filter { it.isNotEmpty() }.distinct()
-            if (found.isNotEmpty()) cardCovers[key] = found[(day + name.hashCode()).mod(found.size)]
+            val found = releasesFor(name).map { it.image }.distinct()
+            if (found.isNotEmpty()) cardCovers[key] = found[(day % found.size).toInt()]
         }
     }
     Box(Modifier.size(160.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)) {
@@ -420,9 +562,10 @@ private fun PlaylistShelf(lists: List<TrendingPlaylist>, width: Dp = 160.dp) {
 
 @Composable
 private fun SongShelf(songs: List<Track>, from: String) {
+    val navigator = LocalNavigator.current
     Shelf {
         items(songs.size) { i ->
-            Tile(songs[i].image, songs[i].title, songs[i].artist, 130.dp) { AppGraph.player.play(songs, i, from) }
+            Tile(songs[i].image, songs[i].title, songs[i].artist, 130.dp) { navigator.open(songs[i].page()) }
         }
     }
 }
@@ -430,6 +573,7 @@ private fun SongShelf(songs: List<Track>, from: String) {
 // Four rows to a column, swiped sideways.
 @Composable
 private fun SongColumns(songs: List<Track>, from: String) {
+    val navigator = LocalNavigator.current
     LazyHorizontalGrid(
         rows = GridCells.Fixed(4),
         modifier = Modifier.fillMaxWidth().height(256.dp),
@@ -438,7 +582,7 @@ private fun SongColumns(songs: List<Track>, from: String) {
     ) {
         itemsIndexed(songs) { i, song ->
             Row(
-                Modifier.width(300.dp).clickable { AppGraph.player.play(songs, i, from) },
+                Modifier.width(300.dp).clickable { navigator.open(song.page()) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Cover(song.image, 52.dp)
@@ -456,3 +600,7 @@ private fun SongColumns(songs: List<Track>, from: String) {
         }
     }
 }
+
+// Tapping a song on a shelf opens its album; it never starts playing from here.
+private fun Track.page(): Route =
+    albumId?.let { Route.Album(it, album ?: title) } ?: Route.Mix(artist, artistId)

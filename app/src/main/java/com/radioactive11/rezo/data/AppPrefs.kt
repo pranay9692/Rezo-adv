@@ -52,6 +52,13 @@ object AppPrefs {
 
     // Seven days after a week starts, its top artists become Made for you and a new week starts
     // that day. They stay until the next week replaces them.
+    fun weekSummary(): String {
+        if (weekStart == 0L) return "Play a few songs to start your week."
+        val days = (7 - (today() - weekStart)).coerceAtLeast(0)
+        val top = weekPlays.sortedByDescending { it.plays }.take(3).joinToString { "${it.name} (${it.plays})" }
+        return "${top.ifEmpty { "No plays yet" }}. New Made for you in $days days."
+    }
+
     fun rollWeek() {
         val today = today()
         if (weekStart == 0L) {

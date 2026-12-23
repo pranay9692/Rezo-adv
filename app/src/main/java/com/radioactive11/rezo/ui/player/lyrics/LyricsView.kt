@@ -200,7 +200,7 @@ private fun LyricsList(
     val haptics = rememberHaptics()
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val style = MaterialTheme.typography.headlineLarge.copy(
-        shadow = if (com.radioactive11.rezo.data.AppPrefs.lyricsSize == 2) androidx.compose.ui.graphics.Shadow(Color.White.copy(alpha = 0.85f), blurRadius = 14f) else null,
+        shadow = if (com.radioactive11.rezo.data.AppPrefs.lyricsSize == 2) androidx.compose.ui.graphics.Shadow(Color.White.copy(alpha = 0.85f), blurRadius = 8f) else null,
         color = MaterialTheme.colorScheme.onSurface,
         lineBreak = LineBreak.Heading,
     )
