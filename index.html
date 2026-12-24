@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rezo" />
+  <title>Rezo — Glass Music</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Ambient dynamic background orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1" id="orb1"></div>
+    <div class="orb orb-2" id="orb2"></div>
+    <div class="orb orb-3" id="orb3"></div>
+  </div>
+
+  <!-- Optional Desktop Frame Bar -->
+  <div class="desktop-toolbar">
+    <div class="dt-brand">Rezo <span>Glass UI</span></div>
+    <div class="dt-actions">
+      <button id="toggleFrameBtn" class="glass-pill-btn">Switch to Full Width</button>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="app-shell phone-frame">
+    <!-- Subtle Connection Toast (Never blocks the app!) -->
+    <div id="netToast" class="net-toast hidden" role="status">
+      <span id="netDot" class="net-dot"></span>
+      <span id="netText">Live Connected</span>
+      <button id="netRetryBtn" class="net-retry hidden">Retry</button>
+    </div>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="mainView" class="main-view">
+      <!-- ==================== TAB 1: HOME ==================== -->
+      <section id="tab-home" class="tab-panel active" aria-label="Home">
+        <header class="page-header">
+          <div>
+            <p class="greeting" id="greetingText">Good Afternoon</p>
+            <h1 class="page-title">Home</h1>
+          </div>
+          <button id="countryBtn" class="country-pill glass-surface" aria-label="Change Country">
+            <span class="globe-icon">🌐</span>
+            <span id="countryLabel">United States</span>
+            <span class="chevron">▾</span>
+          </button>
+        </header>
+
+        <!-- Spotify-style 2-Column Quick Picks Grid -->
+        <div id="quickPicksGrid" class="quick-picks-grid"></div>
+
+        <!-- Featured Spotlight Carousel ("NEW IN [COUNTRY]") -->
+        <section class="section">
+          <div class="section-head">
+            <h2 id="spotlightHeading">New in United States</h2>
+          </div>
+          <div id="spotlightCarousel" class="snap-carousel hero-carousel"></div>
+        </section>
+
+        <!-- Apple Music-style 4-Row Ranked Chart Columns -->
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 id="topSongsHeading">Top Songs: United States</h2>
+              <p class="section-sub">Most played right now</p>
+            </div>
+            <button id="seeAllTopBtn" class="see-all-btn">See All ›</button>
+          </div>
+          <div id="topSongsColumns" class="snap-carousel chart-columns"></div>
+        </section>
+
+        <!-- Top 2026 Section -->
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>Top 2026</h2>
+              <p class="section-sub" id="top2026Sub">This year's biggest albums in United States</p>
+            </div>
+          </div>
+          <div id="top2026Carousel" class="snap-carousel album-carousel"></div>
+        </section>
+
+        <!-- Recently Played -->
+        <section class="section">
+          <div class="section-head">
+            <h2>Recently Played</h2>
+          </div>
+          <div id="recentHomeCarousel" class="snap-carousel album-carousel"></div>
+        </section>
+      </section>
+
+      <!-- ==================== TAB 2: NEW ==================== -->
+      <section id="tab-new" class="tab-panel" aria-label="New">
+        <header class="page-header">
+          <div>
+            <p class="greeting">Fresh Drops & Charts</p>
+            <h1 class="page-title">New</h1>
+          </div>
+          <button class="country-pill glass-surface country-btn-mirror">
+            <span class="globe-icon">🌐</span>
+            <span class="country-label-mirror">United States</span>
+            <span class="chevron">▾</span>
+          </button>
+        </header>
+
+        <!-- New Hero Spotlight -->
+        <div id="newHeroCarousel" class="snap-carousel hero-carousel"></div>
+
+        <!-- New Releases -->
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>New Releases</h2>
+              <p class="section-sub">Latest 2026 singles & albums</p>
+            </div>
+          </div>
+          <div id="newReleasesCarousel" class="snap-carousel album-carousel"></div>
+        </section>
+
+        <!-- New Movie Albums & Soundtracks -->
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>New Movie Albums</h2>
+              <p class="section-sub">Soundtracks, Bollywood, Anime & OSTs</p>
+            </div>
+          </div>
+          <div id="movieAlbumsCarousel" class="snap-carousel album-carousel"></div>
+        </section>
+
+        <!-- Top Charts by Country (Segmented Toggle) -->
+        <section class="section">
+          <div class="section-head">
+            <h2 id="newChartsHeading">Top Charts: United States</h2>
+            <div class="segmented glass-surface">
+              <button class="seg-btn active" data-chart-mode="songs">Songs</button>
+              <button class="seg-btn" data-chart-mode="albums">Albums</button>
+            </div>
+          </div>
+          <div id="newChartsList" class="ranked-list glass-surface"></div>
+        </section>
+
+        <!-- Recently Trending & Updated -->
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>Recently Trending & Updated</h2>
+              <p class="section-sub">Refreshed daily playlists</p>
+            </div>
+          </div>
+          <div id="updatedPlaylistsCarousel" class="snap-carousel album-carousel"></div>
+        </section>
+
+        <!-- DJ Mixes -->
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>DJ Mixes</h2>
+              <p class="section-sub">Continuous club, phonk & house sets</p>
+            </div>
+          </div>
+          <div id="djMixesCarousel" class="snap-carousel album-carousel"></div>
+        </section>
+
+        <!-- Going Back: Old Songs Trending Now -->
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>Going Back: Trending Throwbacks</h2>
+              <p class="section-sub">80s, 90s, 2000s & 2010s viral again</p>
+            </div>
+          </div>
+          <div id="throwbacksCarousel" class="snap-carousel album-carousel"></div>
+        </section>
+
+        <!-- Quick Browse by Genre -->
+        <section class="section">
+          <div class="section-head">
+            <h2>Browse by Genre</h2>
+            <button id="goSearchGenresBtn" class="see-all-btn">All ›</button>
+          </div>
+          <div id="newGenreStrip" class="snap-carousel mini-genre-strip"></div>
+        </section>
+      </section>
+
+      <!-- ==================== TAB 3: LIBRARY ==================== -->
+      <section id="tab-library" class="tab-panel" aria-label="Library">
+        <header class="page-header">
+          <div>
+            <p class="greeting">Private On-Device</p>
+            <h1 class="page-title">Library</h1>
+          </div>
+          <button id="newPlaylistBtn" class="accent-pill">+ Playlist</button>
+        </header>
+
+        <div class="lib-filters">
+          <button class="filter-chip active" data-lib="all">All</button>
+          <button class="filter-chip" data-lib="liked">Liked Songs</button>
+          <button class="filter-chip" data-lib="playlists">Playlists</button>
+          <button class="filter-chip" data-lib="recent">Recently Played</button>
+        </div>
+
+        <div id="libraryContent"></div>
+      </section>
+
+      <!-- ==================== TAB 4: SEARCH ==================== -->
+      <section id="tab-search" class="tab-panel" aria-label="Search">
+        <header class="page-header sticky-search-header">
+          <h1 class="page-title">Search</h1>
+          <div class="search-bar glass-surface">
+            <span class="search-icon">🔍</span>
+            <input id="searchInput" type="search" placeholder="Artists, Songs, Albums, Moods…" autocomplete="off" />
+            <button id="clearSearchBtn" class="clear-search hidden" aria-label="Clear">✕</button>
+          </div>
+        </header>
+
+        <!-- Recent Search Chips -->
+        <div id="recentSearchesWrap" class="recent-searches hidden"></div>
+
+        <!-- Search Results -->
+        <div id="searchResultsView" class="hidden"></div>
+
+        <!-- Empty State: Apple Music Box-Type Mood & Genre Grid -->
+        <div id="browseCategoriesView">
+          <div class="lib-filters" id="categoryFilterBar">
+            <button class="filter-chip active" data-cat-filter="all">All</button>
+            <button class="filter-chip" data-cat-filter="genre">Genres</button>
+            <button class="filter-chip" data-cat-filter="niche">Niche & Underground</button>
+            <button class="filter-chip" data-cat-filter="mood">Moods & Activities</button>
+          </div>
+          <h2 class="grid-title">Browse Categories</h2>
+          <div id="categoryBoxGrid" class="category-box-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SUBVIEW: CATEGORY DETAIL ==================== -->
+      <section id="view-category" class="tab-panel subview" aria-label="Category Detail">
+        <button id="catBackBtn" class="back-btn">‹ Back</button>
+        <div id="catHeroCard" class="cat-hero-card"></div>
+
+        <section class="section">
+          <h2>Albums & Mixes</h2>
+          <div id="catAlbumsCarousel" class="snap-carousel album-carousel"></div>
+        </section>
+
+        <div class="cat-actions">
+          <button id="catPlayBtn" class="action-btn primary">▶ Play</button>
+          <button id="catShuffleBtn" class="action-btn glass-surface">⇄ Shuffle</button>
+        </div>
+
+        <section class="section">
+          <h2>Essential Songs</h2>
+          <div id="catSongsList" class="track-list"></div>
+        </section>
+      </section>
+
+      <!-- ==================== SUBVIEW: PLAYLIST DETAIL ==================== -->
+      <section id="view-playlist" class="tab-panel subview" aria-label="Playlist Detail">
+        <button id="plBackBtn" class="back-btn">‹ Back</button>
+        <div id="plHeader" class="pl-header"></div>
+        <div class="cat-actions">
+          <button id="plPlayBtn" class="action-btn primary">▶ Play</button>
+          <button id="plShuffleBtn" class="action-btn glass-surface">⇄ Shuffle</button>
+          <button id="plDeleteBtn" class="action-btn danger hidden">Delete</button>
+        </div>
+        <div id="plSongsList" class="track-list"></div>
+      </section>
+    </main>
+
+    <!-- Floating Frosted-Glass Mini Player -->
+    <div id="miniPlayer" class="mini-player glass-surface hidden" role="button" tabindex="0">
+      <div class="mini-progress-track"><div id="miniProgressFill" class="mini-progress-fill"></div></div>
+      <img id="miniArt" class="mini-art" src="" alt="" />
+      <div class="mini-meta">
+        <div id="miniTitle" class="mini-title">Select a song</div>
+        <div id="miniArtist" class="mini-artist">Rezo</div>
+      </div>
+      <button id="miniPlayBtn" class="mini-ctrl" aria-label="Play or Pause">▶</button>
+      <button id="miniNextBtn" class="mini-ctrl" aria-label="Next">⏭</button>
+    </div>
+
+    <!-- Floating Frosted-Glass Bottom Navigation Bar (1: Home, 2: New, 3: Library, 4: Search) -->
+    <nav class="bottom-nav glass-surface" aria-label="Primary">
+      <button class="nav-btn active" data-tab="home">
+        <svg viewBox="0 0 24 24" class="nav-svg"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-tab="new">
+        <svg viewBox="0 0 24 24" class="nav-svg"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        <span>New</span>
+      </button>
+      <button class="nav-btn" data-tab="library">
+        <svg viewBox="0 0 24 24" class="nav-svg"><path d="M4 6h2v12H4V6zm4-2h2v16H8V4zm4 4h2v12h-2V8zm4-3l4 13-2 .6L14 5.6l2-.6z"/></svg>
+        <span>Library</span>
+      </button>
+      <button class="nav-btn" data-tab="search">
+        <svg viewBox="0 0 24 24" class="nav-svg"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span>Search</span>
+      </button>
+    </nav>
+
+    <!-- Full-Screen Apple Music Now Playing Sheet -->
+    <div id="nowPlayingModal" class="np-modal hidden" role="dialog" aria-modal="true">
+      <div class="np-backdrop" id="npBackdrop"></div>
+      <div class="np-content">
+        <div class="np-grab-bar" id="npCloseBtn"></div>
+        <div class="np-top-row">
+          <span class="np-source" id="npSource">NOW PLAYING</span>
+          <button id="npCloseIcon" class="np-icon-btn" aria-label="Close">⌄</button>
+        </div>
+
+        <div class="np-art-wrap">
+          <img id="npArt" class="np-art" src="" alt="" />
+        </div>
+
+        <div class="np-info-row">
+          <div class="np-info-text">
+            <h2 id="npTitle">Track Title</h2>
+            <p id="npArtist">Artist Name</p>
+          </div>
+          <div class="np-info-actions">
+            <button id="npLikeBtn" class="np-icon-btn" aria-label="Like">♡</button>
+            <button id="npAddPlBtn" class="np-icon-btn" aria-label="Add to Playlist">＋</button>
+          </div>
+        </div>
+
+        <!-- Subtle Audio Visualizer Bars -->
+        <div id="npViz" class="np-viz">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <!-- Timeline Scrubbing -->
+        <div class="np-scrub">
+          <input id="npSeek" type="range" min="0" max="100" value="0" step="0.1" />
+          <div class="np-times">
+            <span id="npCurrentTime">0:00</span>
+            <span id="npDuration">0:30</span>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="np-controls">
+          <button id="npShuffleBtn" class="np-ctrl-sm" aria-label="Shuffle">⇄</button>
+          <button id="npPrevBtn" class="np-ctrl" aria-label="Previous">⏮</button>
+          <button id="npPlayBtn" class="np-play-main" aria-label="Play or Pause">▶</button>
+          <button id="npNextBtn" class="np-ctrl" aria-label="Next">⏭</button>
+          <button id="npRepeatBtn" class="np-ctrl-sm" aria-label="Repeat">↻</button>
+        </div>
+
+        <div class="np-footer-row">
+          <span id="npAudioBadge" class="np-badge">Preview Audio</span>
+          <button id="npQueueBtn" class="np-queue-toggle">Up Next ≡</button>
+        </div>
+
+        <div id="npQueuePanel" class="np-queue-panel hidden">
+          <h3>Up Next</h3>
+          <div id="npQueueList" class="track-list compact"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Country Switcher Modal -->
+    <div id="countryModal" class="sheet-modal hidden" role="dialog" aria-modal="true">
+      <div class="sheet-card glass-surface">
+        <div class="sheet-head">
+          <h3>Choose Country / Region</h3>
+          <button class="sheet-close" data-close="countryModal">✕</button>
+        </div>
+        <div id="countryList" class="country-grid"></div>
+      </div>
+    </div>
+
+    <!-- Create / Pick Playlist Modal -->
+    <div id="playlistModal" class="sheet-modal hidden" role="dialog" aria-modal="true">
+      <div class="sheet-card glass-surface">
+        <div class="sheet-head">
+          <h3 id="plModalTitle">New Playlist</h3>
+          <button class="sheet-close" data-close="playlistModal">✕</button>
+        </div>
+        <div id="plModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioEl" preload="none" crossorigin="anonymous"></audio>
+  <script src="./app.js"></script>
+</body>
+</html>
